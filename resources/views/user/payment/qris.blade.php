@@ -236,20 +236,6 @@
                                     Kirim Bukti Pembayaran <i class="fe fe-arrow-right ms-2"></i>
                                 </button>
                             </form>
-
-                            @php
-                                $waHelpText = urlencode("Halo Admin CalonASN, saya sudah transfer Rp " . number_format($transaction->total_amount, 0, ',', '.') . " untuk invoice {$transaction->invoice_number}. Berikut bukti transfer saya.");
-                            @endphp
-                            <div class="mt-3 pt-3 border-top">
-                                <p class="text-muted small mb-2">
-                                    Kendala upload dari browser Instagram / Facebook? Buka di Chrome/Safari atau kirim langsung lewat WhatsApp:
-                                </p>
-                                <a href="https://wa.me/6285113655806?text={{ $waHelpText }}"
-                                    target="_blank" rel="noopener noreferrer"
-                                    class="btn btn-outline-success btn-sm rounded-pill px-4 fw-semibold">
-                                    <i class="fe fe-message-circle me-1"></i> Kirim Bukti via WhatsApp Admin
-                                </a>
-                            </div>
                         </div>
                     @else
                         <!-- STATUS REVIEW -->
