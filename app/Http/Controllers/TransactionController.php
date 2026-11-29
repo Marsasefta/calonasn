@@ -68,7 +68,7 @@ class TransactionController extends Controller
             }
         }
 
-        // Hapus tagihan pending yang sudah kedaluwarsa (belum bayar dan lebih dari 24 jam)
+        // Hapus tagihan pending yang sudah kedaluwarsa (belum bayar dan lebih dari 1 jam)
         Transaction::deleteExpiredPendingPaymentsForUser($userId);
 
         // --- 2. CEK APAKAH ADA TAGIHAN PENDING ---
@@ -114,7 +114,7 @@ class TransactionController extends Controller
         
         $hargaSetelahDiskon = max(0, $amount - $discountAmount);
         $totalAmount = $hargaSetelahDiskon + $uniqueCode;
-        $expiredAt = now()->addHours(24); 
+        $expiredAt = now()->addHour(); 
 
         $transaction = Transaction::create([
             'user_id'        => $userId,
