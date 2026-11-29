@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PromoCode; // Pastikan model PromoCode di-import di paling atas
+use App\Services\QrisService;
 use App\Notifications\AdminPaymentNotification;
 use Illuminate\Support\Facades\Notification;
 use App\Models\Transaction;
@@ -152,7 +153,9 @@ class TransactionController extends Controller
             return redirect()->route('riwayat')->with('error', 'Tagihan tidak valid atau sudah selesai.');
         }
 
-        return view('user.payment.qris', compact('transaction'));
+        $dynamicQrisPayload = QrisService::generateDynamicPayload((int) $transaction->total_amount);
+
+        return view('user.payment.qris', compact('transaction', 'dynamicQrisPayload'));
     }
 
     // Memproses Upload Bukti Pembayaran

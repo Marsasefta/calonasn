@@ -46,14 +46,18 @@
             border-radius: 24px;
             box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
             display: inline-block;
+            max-width: 100%;
             margin: -3.5rem auto 2rem;
             border: 4px solid #f8fafc;
             position: relative;
             z-index: 10;
         }
 
-        .qr-wrapper img {
+        .qr-wrapper img,
+        .qr-wrapper canvas {
             max-width: 220px;
+            width: 100%;
+            height: auto;
             border-radius: 12px;
         }
 
@@ -102,7 +106,7 @@
         }
 
         .price-tag {
-            font-size: 2.8rem;
+            font-size: clamp(2rem, 7vw, 2.8rem);
             font-weight: 800;
             background: linear-gradient(135deg, #0f172a, #334155);
             -webkit-background-clip: text;
@@ -148,13 +152,26 @@
                         <!-- BODY QR & UPLOAD -->
                         <div class="card-body px-4 px-md-5 text-center pb-5">
                             <div class="qr-wrapper">
-                                <img src="{{ asset('image/qris.jpeg') }}" alt="QRIS Payment">
+                                <div class="mb-2">
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 fw-bold" style="font-size: 0.72rem;">
+                                        <i class="fe fe-check-circle me-1"></i> Nominal Otomatis Terisi
+                                    </span>
+                                    <div class="fw-bold text-dark mt-1" style="font-size: 0.85rem;">
+                                        CALONASN.ID, DIGITAL &amp; KREATIF
+                                    </div>
+                                    <small class="text-muted d-block" style="font-size: 0.72rem;">
+                                        NMID: ID1026520438148
+                                    </small>
+                                </div>
+
+                                <canvas id="dynamic-qris-canvas" class="d-none mx-auto"></canvas>
+                                <img id="qris-fallback-img" src="{{ asset('image/qris.jpeg') }}" alt="QRIS Payment">
+
                                 <div class="mt-3 d-grid">
-                                    <a href="{{ asset('image/qris.jpeg') }}"
-                                        download="QRIS_{{ $transaction->invoice_number }}.jpeg"
+                                    <button type="button" id="btn-download-qris"
                                         class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
                                         <i class="fe fe-download me-1"></i> Download QRIS
-                                    </a>
+                                    </button>
                                 </div>
                                 <small class="d-block text-muted mt-2" style="font-size: 0.78rem;">
                                     Bayar pakai 1 HP? Download QRIS lalu pilih gambar dari galeri di E-Wallet / M-Banking.
@@ -164,8 +181,16 @@
                             <div class="mb-4 mt-2">
                                 <p class="text-muted small text-uppercase fw-bold tracking-wider mb-1">Total Pembayaran
                                 </p>
-                                <h1 class="price-tag mb-0 lh-1">Rp
+                                <h1 class="price-tag mb-2 lh-1">Rp
                                     {{ number_format($transaction->total_amount, 0, ',', '.') }}</h1>
+
+                                <div class="mb-2">
+                                    <button type="button" id="btn-copy-amount"
+                                        data-amount="{{ (int) $transaction->total_amount }}"
+                                        class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                        <i class="fe fe-copy me-1"></i> Salin Nominal ({{ (int) $transaction->total_amount }})
+                                    </button>
+                                </div>
 
                                 @if ($transaction->discount_amount > 0)
                                     <div class="badge bg-success text-white mt-3 px-3 py-2 rounded-pill shadow-sm">
@@ -211,6 +236,20 @@
                                     Kirim Bukti Pembayaran <i class="fe fe-arrow-right ms-2"></i>
                                 </button>
                             </form>
+
+                            @php
+                                $waHelpText = urlencode("Halo Admin CalonASN, saya sudah transfer Rp " . number_format($transaction->total_amount, 0, ',', '.') . " untuk invoice {$transaction->invoice_number}. Berikut bukti transfer saya.");
+                            @endphp
+                            <div class="mt-3 pt-3 border-top">
+                                <p class="text-muted small mb-2">
+                                    Kendala upload dari browser Instagram / Facebook? Buka di Chrome/Safari atau kirim langsung lewat WhatsApp:
+                                </p>
+                                <a href="https://wa.me/6285113655806?text={{ $waHelpText }}"
+                                    target="_blank" rel="noopener noreferrer"
+                                    class="btn btn-outline-success btn-sm rounded-pill px-4 fw-semibold">
+                                    <i class="fe fe-message-circle me-1"></i> Kirim Bukti via WhatsApp Admin
+                                </a>
+                            </div>
                         </div>
                     @else
                         <!-- STATUS REVIEW -->
@@ -253,7 +292,113 @@
     </div>
 
     @if (empty($transaction->payment_proof))
+        <script src="{{ asset('js/qrcode.min.js') }}"></script>
         <script>
+            const dynamicQrisPayload = @json($dynamicQrisPayload ?? '');
+            const qrisCanvas = document.getElementById('dynamic-qris-canvas');
+            const fallbackImg = document.getElementById('qris-fallback-img');
+            let isDynamicQrReady = false;
+
+            if (typeof QRCode !== 'undefined' && dynamicQrisPayload && qrisCanvas) {
+                QRCode.toCanvas(qrisCanvas, dynamicQrisPayload, {
+                    width: 240,
+                    margin: 2,
+                    errorCorrectionLevel: 'M',
+                    color: {
+                        dark: '#0f172a',
+                        light: '#ffffff'
+                    }
+                }, function(error) {
+                    if (!error) {
+                        isDynamicQrReady = true;
+                        qrisCanvas.classList.remove('d-none');
+                        if (fallbackImg) {
+                            fallbackImg.classList.add('d-none');
+                        }
+                    }
+                });
+            }
+
+            @php
+                $fallbackQrisUrl = asset('image/qris.jpeg');
+                $fallbackQrisFilename = 'QRIS_' . $transaction->invoice_number . '.jpeg';
+                $dynamicQrisFilename = 'QRIS_' . $transaction->invoice_number . '.png';
+                $formattedTotalLabel = 'Total: Rp ' . number_format($transaction->total_amount, 0, ',', '.');
+                $invoiceLabel = 'Invoice: ' . $transaction->invoice_number;
+            @endphp
+
+            const btnDownloadQris = document.getElementById('btn-download-qris');
+            if (btnDownloadQris) {
+                btnDownloadQris.addEventListener('click', function() {
+                    if (!isDynamicQrReady || !qrisCanvas) {
+                        const a = document.createElement('a');
+                        a.href = @json($fallbackQrisUrl);
+                        a.download = @json($fallbackQrisFilename);
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        return;
+                    }
+
+                    // Buat kartu PNG rapi (Nama Merchant + QR Dinamis + Total Nominal)
+                    const cardCanvas = document.createElement('canvas');
+                    cardCanvas.width = 420;
+                    cardCanvas.height = 510;
+                    const ctx = cardCanvas.getContext('2d');
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, cardCanvas.width, cardCanvas.height);
+
+                    ctx.fillStyle = '#1e40af';
+                    ctx.fillRect(0, 0, cardCanvas.width, 76);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 20px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('QRIS CALONASN.ID', cardCanvas.width / 2, 34);
+                    ctx.font = '13px sans-serif';
+                    ctx.fillText('CALONASN.ID, DIGITAL & KREATIF', cardCanvas.width / 2, 56);
+
+                    ctx.drawImage(qrisCanvas, (cardCanvas.width - 300) / 2, 98, 300, 300);
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 24px sans-serif';
+                    ctx.fillText(@json($formattedTotalLabel), cardCanvas.width / 2, 434);
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '13px sans-serif';
+                    ctx.fillText(@json($invoiceLabel), cardCanvas.width / 2, 462);
+                    ctx.fillText('Nominal otomatis terisi saat scan', cardCanvas.width / 2, 484);
+
+                    const link = document.createElement('a');
+                    link.href = cardCanvas.toDataURL('image/png');
+                    link.download = @json($dynamicQrisFilename);
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                });
+            }
+
+            const btnCopyAmount = document.getElementById('btn-copy-amount');
+            if (btnCopyAmount) {
+                btnCopyAmount.addEventListener('click', function() {
+                    const amount = this.getAttribute('data-amount');
+                    const originalHtml = this.innerHTML;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(amount).then(() => {
+                            this.innerHTML = '<i class="fe fe-check me-1"></i> Nominal Tersalin!';
+                            this.classList.remove('btn-outline-secondary');
+                            this.classList.add('btn-success', 'text-white');
+                            setTimeout(() => {
+                                this.innerHTML = originalHtml;
+                                this.classList.remove('btn-success', 'text-white');
+                                this.classList.add('btn-outline-secondary');
+                            }, 2000);
+                        });
+                    }
+                });
+            }
+
             const expiredDate = new Date("{{ $transaction->expired_at }}").getTime();
             const timer = setInterval(function() {
                 const now = new Date().getTime();
