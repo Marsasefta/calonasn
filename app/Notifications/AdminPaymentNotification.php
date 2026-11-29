@@ -25,17 +25,49 @@ class AdminPaymentNotification extends Notification
         return ['mail'];
     }
 
-    // 3. Struktur isi email khusus Admin (Anti-Spam Optimization)
+    // 3. Struktur isi email khusus Admin (mendukung Auto-ACC AI maupun Verifikasi Manual)
     public function toMail($notifiable)
     {
-        return (new MailMessage)
-                    ->subject('Konfirmasi Pembayaran Baru: Invoice #' . $this->transaction->invoice_number)
-                    ->greeting('Halo Admin CalonASN.id,')
-                    ->line('Seorang peserta telah mengunggah bukti pembayaran untuk paket tryout.')
-                    ->line('Berikut adalah detail transaksinya:')
-                    ->line('• No. Invoice: ' . $this->transaction->invoice_number)
-                    ->line('• Total Pembayaran: Rp ' . number_format($this->transaction->total_amount, 0, ',', '.'))
-                    ->action('Verifikasi Pembayaran', url('/login')) // Sesuaikan dengan URL admin kamu
-                    ->line('Mohon segera lakukan pengecekan pada mutasi rekening/QRIS untuk mengaktifkan akses ujian user.');
+        $userName = $this->transaction->user->name ?? 'Peserta';
+        $userEmail = $this->transaction->user->email ?? '-';
+        $tryoutTitle = $this->transaction->tryout->title ?? 'Paket Tryout';
+        $nominal = number_format((int) $this->transaction->total_amount, 0, ',', '.');
+        $isAutoApprovedByAi = $this->transaction->verified_by === 'ai' && $this->transaction->status === 'success';
+
+        if ($isAutoApprovedByAi) {
+            $mail = (new MailMessage)
+                ->subject('[Auto-ACC AI] Pembayaran Lunas: Invoice #' . $this->transaction->invoice_number)
+                ->greeting('Halo Admin CalonASN.id,')
+                ->line("Peserta **{$userName}** ({$userEmail}) telah mengunggah bukti pembayaran dan **sudah dikonfirmasi otomatis (Auto-ACC) oleh AI** sehingga status akunnya kini sudah **Premium**.")
+                ->line('Detail transaksi:')
+                ->line('• No. Invoice: ' . $this->transaction->invoice_number)
+                ->line('• Paket: ' . $tryoutTitle)
+                ->line('• Total Pembayaran: Rp ' . $nominal);
+
+            if (!empty($this->transaction->ai_notes)) {
+                $mail->line('• Hasil Analisis AI: ' . $this->transaction->ai_notes);
+            }
+
+            return $mail
+                ->action('Lihat Data Transaksi', route('admin.transactions.index'))
+                ->line('Email ini dikirim sebagai pemberitahuan otomatis agar admin tetap memantau transaksi yang masuk.');
+        }
+
+        $mail = (new MailMessage)
+            ->subject('[Perlu Verifikasi] Konfirmasi Pembayaran Baru: Invoice #' . $this->transaction->invoice_number)
+            ->greeting('Halo Admin CalonASN.id,')
+            ->line("Peserta **{$userName}** ({$userEmail}) telah mengunggah bukti pembayaran dan **membutuhkan verifikasi manual Admin**.")
+            ->line('Berikut adalah detail transaksinya:')
+            ->line('• No. Invoice: ' . $this->transaction->invoice_number)
+            ->line('• Paket: ' . $tryoutTitle)
+            ->line('• Total Pembayaran: Rp ' . $nominal);
+
+        if (!empty($this->transaction->ai_notes)) {
+            $mail->line('• Catatan AI: ' . $this->transaction->ai_notes);
+        }
+
+        return $mail
+            ->action('Verifikasi Pembayaran', route('admin.transactions.index'))
+            ->line('Mohon segera lakukan pengecekan pada mutasi rekening/QRIS untuk mengaktifkan akses ujian user.');
     }
 }

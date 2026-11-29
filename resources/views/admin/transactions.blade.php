@@ -137,8 +137,16 @@
                                                     <td>
                                                         @if ($transaction->status === 'success')
                                                             <span class="badge bg-success">Success</span>
+                                                            @if ($transaction->verified_by === 'ai')
+                                                                <span class="badge bg-primary-soft text-primary border border-primary-subtle ms-1" title="{{ $transaction->ai_notes }}">Auto-ACC AI</span>
+                                                            @endif
                                                         @elseif ($isPending)
                                                             <span class="badge bg-info text-dark">Cek Bukti</span>
+                                                            @if (!empty($transaction->ai_notes))
+                                                                <small class="d-block text-muted mt-1" style="max-width: 220px; white-space: normal; font-size: 0.72rem;">
+                                                                    {{ $transaction->ai_notes }}
+                                                                </small>
+                                                            @endif
                                                         @else
                                                             <span class="badge bg-danger">{{ ucfirst($transaction->status) }}</span>
                                                         @endif

@@ -220,7 +220,7 @@
                             @endif
 
                             <form action="{{ route('payment.upload', $transaction->invoice_number) }}" method="POST"
-                                enctype="multipart/form-data">
+                                enctype="multipart/form-data" id="payment-upload-form">
                                 @csrf
                                 <div class="upload-zone mb-4" id="upload-zone">
                                     <input type="file" id="payment_proof" name="payment_proof"
@@ -232,10 +232,19 @@
                                     </p>
                                 </div>
 
-                                <button type="submit" class="btn btn-glow w-100">
-                                    Kirim Bukti Pembayaran <i class="fe fe-arrow-right ms-2"></i>
+                                <button type="submit" class="btn btn-glow w-100 d-flex align-items-center justify-content-center" id="btn-submit-proof">
+                                    <span class="spinner-border spinner-border-sm me-2 d-none" id="upload-spinner" role="status" aria-hidden="true"></span>
+                                    <span id="upload-btn-text">Kirim Bukti Pembayaran <i class="fe fe-arrow-right ms-2"></i></span>
                                 </button>
                             </form>
+
+                            <div id="upload-loading-overlay" class="d-none position-fixed top-0 start-0 w-100 h-100 align-items-center justify-content-center" style="background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); z-index: 9999;">
+                                <div class="bg-white rounded-4 shadow-lg p-4 text-center mx-3" style="max-width: 340px; width: 100%;">
+                                    <div class="spinner-border text-primary mb-3" style="width: 2.75rem; height: 2.75rem;" role="status" aria-hidden="true"></div>
+                                    <h5 class="fw-bold text-dark mb-1">Memverifikasi Pembayaran...</h5>
+                                    <p class="text-muted small mb-0">Mohon tunggu sebentar, sistem sedang mengecek bukti transfer Anda. Jangan tutup halaman ini.</p>
+                                </div>
+                            </div>
                         </div>
                     @else
                         <!-- STATUS REVIEW -->
@@ -411,6 +420,29 @@
                 const fileName = input.files[0] ? input.files[0].name : "Format JPG, JPEG, PNG (Maks 15MB)";
                 const textElement = document.getElementById('file-name');
                 textElement.innerHTML = `<strong class="text-primary">${fileName}</strong>`;
+            }
+
+            const paymentUploadForm = document.getElementById('payment-upload-form');
+            if (paymentUploadForm) {
+                paymentUploadForm.addEventListener('submit', function() {
+                    const fileInput = document.getElementById('payment_proof');
+                    if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                        return;
+                    }
+
+                    const submitBtn = document.getElementById('btn-submit-proof');
+                    const spinner = document.getElementById('upload-spinner');
+                    const btnText = document.getElementById('upload-btn-text');
+                    const overlay = document.getElementById('upload-loading-overlay');
+
+                    if (submitBtn) submitBtn.disabled = true;
+                    if (spinner) spinner.classList.remove('d-none');
+                    if (btnText) btnText.textContent = 'Sedang Memverifikasi...';
+                    if (overlay) {
+                        overlay.classList.remove('d-none');
+                        overlay.classList.add('d-flex');
+                    }
+                });
             }
 
             if (typeof fbq === 'function') {

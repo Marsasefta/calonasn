@@ -18,12 +18,19 @@ class Transaction extends Model
         'total_amount',    
         'payment_method',  
         'payment_proof',   
+        'proof_hash',
+        'proof_reference',
         'status',          
+        'verified_by',
+        'ai_verification_status',
+        'ai_notes',
+        'verified_at',
         'expired_at',      
     ];
 
     protected $casts = [
         'expired_at' => 'datetime',
+        'verified_at' => 'datetime',
     ];
 
     public static function deleteExpiredPendingPayments()

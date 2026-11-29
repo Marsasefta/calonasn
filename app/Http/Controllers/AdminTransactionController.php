@@ -77,7 +77,12 @@ class AdminTransactionController extends Controller
         ]);
 
         $transaction = Transaction::with('user')->findOrFail($id);
-        $transaction->update(['status' => $request->status]);
+        $updateData = ['status' => $request->status];
+        if ($request->status === 'success') {
+            $updateData['verified_by'] = 'admin';
+            $updateData['verified_at'] = now();
+        }
+        $transaction->update($updateData);
 
         // Jika admin klik "Konfirmasi" (status success)
         if ($request->status === 'success' && $transaction->user) {

@@ -45,4 +45,10 @@ return [
         'token' => env('FONNTE_TOKEN', '5rRz63cJeb6xtTckZoUi'),
     ],
 
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+        'fallback_model' => env('GEMINI_FALLBACK_MODEL', 'gemini-3.5-flash-lite'),
+    ],
+
 ];

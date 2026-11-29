@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\PromoCode; // Pastikan model PromoCode di-import di paling atas
+use App\Services\PaymentProofVerifierService;
 use App\Services\QrisService;
 use App\Notifications\AdminPaymentNotification;
+use App\Notifications\PaymentSuccessNotification;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use App\Models\Transaction;
 use App\Models\Tryout;
@@ -158,8 +161,8 @@ class TransactionController extends Controller
         return view('user.payment.qris', compact('transaction', 'dynamicQrisPayload'));
     }
 
-    // Memproses Upload Bukti Pembayaran
-    public function uploadProof(Request $request, $invoice_number)
+    // Memproses Upload Bukti Pembayaran (Auto-ACC via AI Vision jika valid, fallback ke antrean admin)
+    public function uploadProof(Request $request, $invoice_number, PaymentProofVerifierService $verifier)
     {
         $request->validate([
                 'payment_proof' => 'required|image|mimes:jpeg,png,jpg|max:15360', // 15MB
@@ -169,43 +172,84 @@ class TransactionController extends Controller
                 'payment_proof.mimes' => 'Format gambar harus JPG, JPEG, atau PNG.',
         ]);
 
-        $transaction = Transaction::where('invoice_number', $invoice_number)
+        $transaction = Transaction::with(['user', 'tryout'])
+                        ->where('invoice_number', $invoice_number)
                         ->where('user_id', Auth::id())
                         ->where('status', 'pending')
                         ->firstOrFail();
 
-        $path = $request->file('payment_proof')->store('bukti_transfer', 'public');
+        $file = $request->file('payment_proof');
+        $verification = $verifier->verify($transaction, $file);
+        $path = $file->store('bukti_transfer', 'public');
+        $adminEmails = [
+            'fenthalari@gmail.com',
+            'marsasefta02@gmail.com',
+        ];
+
+        if ($verification['auto_approve']) {
+            $transaction->update([
+                'payment_proof' => $path,
+                'proof_hash' => $verification['proof_hash'],
+                'proof_reference' => $verification['proof_reference'],
+                'status' => 'success',
+                'verified_by' => 'ai',
+                'ai_verification_status' => $verification['ai_verification_status'],
+                'ai_notes' => $verification['ai_notes'],
+                'verified_at' => now(),
+            ]);
+
+            if ($transaction->user) {
+                $transaction->user->update(['is_premium' => true]);
+
+                try {
+                    $transaction->user->notify(new PaymentSuccessNotification($transaction));
+                } catch (\Throwable $e) {
+                    Log::warning('Gagal mengirim email PaymentSuccessNotification setelah Auto-ACC AI', [
+                        'transaction_id' => $transaction->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+
+            try {
+                Notification::route('mail', $adminEmails)->notify(new AdminPaymentNotification($transaction));
+            } catch (\Throwable $e) {
+                Log::warning('Gagal mengirim email AdminPaymentNotification setelah Auto-ACC AI', [
+                    'transaction_id' => $transaction->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+
+            session()->flash('purchase_pixel', true);
+
+            return redirect()
+                ->route('payment.success')
+                ->with('success', 'Pembayaran Anda berhasil diverifikasi otomatis! Akses Tryout kini sudah aktif.');
+        }
 
         $transaction->update([
             'payment_proof' => $path,
-            'status'        => 'pending' 
+            'proof_hash' => $verification['proof_hash'],
+            'proof_reference' => $verification['proof_reference'],
+            'status' => 'pending',
+            'ai_verification_status' => $verification['ai_verification_status'],
+            'ai_notes' => $verification['ai_notes'],
         ]);
 
-        // --- SINKRONISASI NOTIFIKASI EMAIL ADMIN ---
-        // Masukkan email kamu dan temanmu di dalam array ini
-        // $adminEmails = ['fenthalari@gmail.com','marsasefta02@gmail.com'];
-
-        // Kirim notifikasi menggunakan facade Notification Laravel
-        // Notification::route('mail', $adminEmails)->notify(new AdminPaymentNotification($transaction));
-    
-        // 1. Ambil email user yang sedang login (yang sedang upload bukti)
-        $currentUserEmail = Auth::user()->email;
-
-        // 2. Cek apakah user ini ADALAH akun ujicoba atau bukan
-        // Jika BUKAN fenthalari@gmail.com, maka jalankan pengiriman email
-        if ($currentUserEmail !== 'fenthalari@gmail.com') {
-            
-            $adminEmails = ['fenthalari@gmail.com','marsasefta02@gmail.com'];
-            
-            // Kirim notifikasi
+        try {
             Notification::route('mail', $adminEmails)->notify(new AdminPaymentNotification($transaction));
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim email AdminPaymentNotification untuk verifikasi manual', [
+                'transaction_id' => $transaction->id,
+                'error' => $e->getMessage(),
+            ]);
         }
-        // --- END NOTIFIKASI ---
+
         session()->flash('purchase_pixel', true);
 
         return redirect()
             ->route('payment.pending')
-            ->with('success', 'Bukti transfer berhasil diunggah.');
+            ->with('success', 'Bukti transfer berhasil diunggah dan sedang menunggu konfirmasi admin.');
     }
 
     public function success()
