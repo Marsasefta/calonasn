@@ -149,13 +149,16 @@
                         <div class="card-body px-4 px-md-5 text-center pb-5">
                             <div class="qr-wrapper">
                                 <img src="{{ asset('image/qris.jpeg') }}" alt="QRIS Payment">
-                                <div class="mt-3">
+                                <div class="mt-3 d-grid">
                                     <a href="{{ asset('image/qris.jpeg') }}"
                                         download="QRIS_{{ $transaction->invoice_number }}.jpeg"
-                                        class="text-primary fw-bold small text-decoration-none bg-light px-3 py-2 rounded-pill shadow-sm">
-                                        <i class="fe fe-download me-1"></i> Simpan Kode QR
+                                        class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                                        <i class="fe fe-download me-1"></i> Download QRIS
                                     </a>
                                 </div>
+                                <small class="d-block text-muted mt-2" style="font-size: 0.78rem;">
+                                    Bayar pakai 1 HP? Download QRIS lalu pilih gambar dari galeri di E-Wallet / M-Banking.
+                                </small>
                             </div>
 
                             <div class="mb-4 mt-2">
