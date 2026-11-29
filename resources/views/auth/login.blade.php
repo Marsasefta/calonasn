@@ -9,24 +9,56 @@
 <body>
     <!-- Page content -->
     <main>
-        <section class="container d-flex flex-column vh-100">
-            <div class="row align-items-center justify-content-center g-0 h-lg-100 py-8">
-                <div class="col-lg-5 col-md-8 py-8 py-xl-0">
+        <section class="container d-flex flex-column min-vh-100">
+            <div class="row align-items-center justify-content-center g-0 h-lg-100 py-4 py-md-8">
+                <div class="col-lg-5 col-md-8 py-4 py-xl-0">
                     <!-- Card -->
                     <div class="card shadow">
                         <!-- Card body -->
-                        <div class="card-body p-6 d-flex flex-column gap-4">
+                        <div class="card-body p-4 p-sm-6 d-flex flex-column gap-4">
                             <div class="d-flex align-items-center justify-content-between mb-1">
                                 <a href="{{ url('/') }}" class="text-decoration-none d-flex align-items-center gap-2">
                                     <img src="{{ asset('image/logoasn-icon.png') }}" alt="Logo CalonASN" width="34" height="34" class="rounded-circle shadow-xs">
-                                    <span class="fs-4 fw-bold text-dark">
+                                    <span class="fs-4 fw-bold text-body">
                                         CalonASN<span class="text-primary">.id</span>
                                     </span>
                                 </a>
-                                <a href="{{ url('/') }}"
-                                    class="text-muted text-decoration-none small fw-medium transition-all hover-primary">
-                                    <i class="fe fe-arrow-left me-1"></i> Beranda
-                                </a>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary btn-sm btn-icon rounded-circle d-flex align-items-center justify-content-center" type="button"
+                                            aria-expanded="false" data-bs-toggle="dropdown" aria-label="Toggle theme (auto)">
+                                            <i class="bi theme-icon-active"></i>
+                                            <span class="visually-hidden bs-theme-text">Toggle theme</span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="bs-theme-text">
+                                            <li>
+                                                <button type="button" class="dropdown-item d-flex align-items-center"
+                                                    data-bs-theme-value="light" aria-pressed="false">
+                                                    <i class="bi theme-icon bi-sun-fill"></i>
+                                                    <span class="ms-2">Light</span>
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button type="button" class="dropdown-item d-flex align-items-center"
+                                                    data-bs-theme-value="dark" aria-pressed="false">
+                                                    <i class="bi theme-icon bi-moon-stars-fill"></i>
+                                                    <span class="ms-2">Dark</span>
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button type="button" class="dropdown-item d-flex align-items-center active"
+                                                    data-bs-theme-value="auto" aria-pressed="true">
+                                                    <i class="bi theme-icon bi-circle-half"></i>
+                                                    <span class="ms-2">Auto</span>
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <a href="{{ url('/') }}"
+                                        class="text-muted text-decoration-none small fw-medium transition-all hover-primary">
+                                        <i class="fe fe-arrow-left me-1"></i> Beranda
+                                    </a>
+                                </div>
                             </div>
 
                             <div>
@@ -75,7 +107,7 @@
                                     </div>
                                 </div>
 
-                                <div class="d-lg-flex justify-content-between align-items-center mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
                                     <div class="form-check">
                                         <input type="checkbox" class="form-check-input" id="remember"
                                             name="remember" {{ old('remember') ? 'checked' : '' }} />
@@ -140,38 +172,6 @@
                 </div>
             </div>
         </section>
-        <div class="position-absolute bottom-0 m-4">
-            <div class="dropdown">
-                <button class="btn btn-light btn-icon rounded-circle d-flex align-items-center" type="button"
-                    aria-expanded="false" data-bs-toggle="dropdown" aria-label="Toggle theme (auto)">
-                    <i class="bi theme-icon-active"></i>
-                    <span class="visually-hidden bs-theme-text">Toggle theme</span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="bs-theme-text">
-                    <li>
-                        <button type="button" class="dropdown-item d-flex align-items-center"
-                            data-bs-theme-value="light" aria-pressed="false">
-                            <i class="bi theme-icon bi-sun-fill"></i>
-                            <span class="ms-2">Light</span>
-                        </button>
-                    </li>
-                    <li>
-                        <button type="button" class="dropdown-item d-flex align-items-center"
-                            data-bs-theme-value="dark" aria-pressed="false">
-                            <i class="bi theme-icon bi-moon-stars-fill"></i>
-                            <span class="ms-2">Dark</span>
-                        </button>
-                    </li>
-                    <li>
-                        <button type="button" class="dropdown-item d-flex align-items-center active"
-                            data-bs-theme-value="auto" aria-pressed="true">
-                            <i class="bi theme-icon bi-circle-half"></i>
-                            <span class="ms-2">Auto</span>
-                        </button>
-                    </li>
-                </ul>
-            </div>
-        </div>
     </main>
     <!-- Scripts -->
     @include('partials.scripts')

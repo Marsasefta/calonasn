@@ -10,23 +10,55 @@
     <!-- Page content -->
     <main>
         <section class="container d-flex flex-column min-vh-100">
-            <div class="row align-items-center justify-content-center g-0 h-lg-100 py-8">
-                <div class="col-lg-5 col-md-8 py-8 py-xl-0">
+            <div class="row align-items-center justify-content-center g-0 h-lg-100 py-4 py-md-8">
+                <div class="col-lg-5 col-md-8 py-4 py-xl-0">
                     <!-- Card -->
                     <div class="card shadow">
                         <!-- Card body -->
-                        <div class="card-body p-6 d-flex flex-column gap-4">
+                        <div class="card-body p-4 p-sm-6 d-flex flex-column gap-4">
                             <div class="d-flex align-items-center justify-content-between mb-1">
                                 <a href="{{ url('/') }}" class="text-decoration-none d-flex align-items-center gap-2">
                                     <img src="{{ asset('image/logoasn-icon.png') }}" alt="Logo CalonASN" width="34" height="34" class="rounded-circle shadow-xs">
-                                    <span class="fs-4 fw-bold text-dark">
+                                    <span class="fs-4 fw-bold text-body">
                                         CalonASN<span class="text-primary">.id</span>
                                     </span>
                                 </a>
-                                <a href="{{ url('/') }}"
-                                    class="text-muted text-decoration-none small fw-medium transition-all hover-primary">
-                                    <i class="fe fe-arrow-left me-1"></i> Beranda
-                                </a>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary btn-sm btn-icon rounded-circle d-flex align-items-center justify-content-center" type="button"
+                                            aria-expanded="false" data-bs-toggle="dropdown" aria-label="Toggle theme (auto)">
+                                            <i class="bi theme-icon-active"></i>
+                                            <span class="visually-hidden bs-theme-text">Toggle theme</span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="bs-theme-text">
+                                            <li>
+                                                <button type="button" class="dropdown-item d-flex align-items-center"
+                                                    data-bs-theme-value="light" aria-pressed="false">
+                                                    <i class="bi theme-icon bi-sun-fill"></i>
+                                                    <span class="ms-2">Light</span>
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button type="button" class="dropdown-item d-flex align-items-center"
+                                                    data-bs-theme-value="dark" aria-pressed="false">
+                                                    <i class="bi theme-icon bi-moon-stars-fill"></i>
+                                                    <span class="ms-2">Dark</span>
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button type="button" class="dropdown-item d-flex align-items-center active"
+                                                    data-bs-theme-value="auto" aria-pressed="true">
+                                                    <i class="bi theme-icon bi-circle-half"></i>
+                                                    <span class="ms-2">Auto</span>
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <a href="{{ url('/') }}"
+                                        class="text-muted text-decoration-none small fw-medium transition-all hover-primary">
+                                        <i class="fe fe-arrow-left me-1"></i> Beranda
+                                    </a>
+                                </div>
                             </div>
 
                             <div>
@@ -37,33 +69,6 @@
                                         <a href="{{ route('login') }}" class="ms-1 fw-medium">Masuk di sini</a>
                                     </span>
                                 </div>
-                                <div class="alert alert-primary border-0 bg-primary-subtle text-primary-emphasis py-2 px-3 rounded-3 small mt-3 mb-0">
-                                    <i class="fe fe-zap me-1"></i> <strong>Daftar 30 detik:</strong> Langsung gratis <strong>Demo CAT 10 Soal</strong> + <strong>Bab 1 Materi CPNS</strong>!
-                                </div>
-                            </div>
-
-                            <div class="d-grid">
-                                <a href="{{ route('auth.google') }}" id="btn-google"
-                                    class="btn btn-light btn-lg border shadow-sm d-flex align-items-center justify-content-center gap-3 fw-semibold text-dark">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
-                                        viewBox="0 0 48 48">
-                                        <path fill="#FFC107"
-                                            d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.7 1.1 7.8 3l5.7-5.7C34.1 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z" />
-                                        <path fill="#FF3D00"
-                                            d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.7 1.1 7.8 3l5.7-5.7C34.1 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
-                                        <path fill="#4CAF50"
-                                            d="M24 44c5.2 0 9.9-2 13.5-5.3l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.5 16.2 44 24 44z" />
-                                        <path fill="#1976D2"
-                                            d="M43.6 20.5H42V20H24v8h11.3c-1.1 3-3.4 5.4-6.5 6.9l6.2 5.2C39.5 36.5 44 30.8 44 24c0-1.3-.1-2.7-.4-3.5z" />
-                                    </svg>
-                                    Daftar Cepat dengan Google
-                                </a>
-                            </div>
-
-                            <div class="d-flex align-items-center gap-2 my-1">
-                                <hr class="flex-grow-1 m-0">
-                                <span class="text-muted small">atau daftar manual</span>
-                                <hr class="flex-grow-1 m-0">
                             </div>
 
                             <form method="POST" action="{{ route('register') }}" class="needs-validation" novalidate>
@@ -158,6 +163,28 @@
                                             Gratis</button>
                                     </div>
                                 </div>
+
+                                <div class="text-center my-3">
+                                    <span class="text-muted small">atau daftar dengan</span>
+                                </div>
+
+                                <div class="d-grid">
+                                    <a href="{{ route('auth.google') }}" id="btn-google"
+                                        class="btn btn-light btn-lg border shadow-sm d-flex align-items-center justify-content-center gap-3 fw-semibold text-dark">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                            viewBox="0 0 48 48">
+                                            <path fill="#FFC107"
+                                                d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.7 1.1 7.8 3l5.7-5.7C34.1 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z" />
+                                            <path fill="#FF3D00"
+                                                d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.7 1.1 7.8 3l5.7-5.7C34.1 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+                                            <path fill="#4CAF50"
+                                                d="M24 44c5.2 0 9.9-2 13.5-5.3l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.5 16.2 44 24 44z" />
+                                            <path fill="#1976D2"
+                                                d="M43.6 20.5H42V20H24v8h11.3c-1.1 3-3.4 5.4-6.5 6.9l6.2 5.2C39.5 36.5 44 30.8 44 24c0-1.3-.1-2.7-.4-3.5z" />
+                                        </svg>
+                                        Daftar dengan Google
+                                    </a>
+                                </div>
                             </form>
 
                             <!-- Bantuan WhatsApp di Footer Card -->
@@ -180,38 +207,6 @@
                 </div>
             </div>
         </section>
-        <div class="position-absolute bottom-0 m-4">
-            <div class="dropdown">
-                <button class="btn btn-light btn-icon rounded-circle d-flex align-items-center" type="button"
-                    aria-expanded="false" data-bs-toggle="dropdown" aria-label="Toggle theme (auto)">
-                    <i class="bi theme-icon-active"></i>
-                    <span class="visually-hidden bs-theme-text">Toggle theme</span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="bs-theme-text">
-                    <li>
-                        <button type="button" class="dropdown-item d-flex align-items-center"
-                            data-bs-theme-value="light" aria-pressed="false">
-                            <i class="bi theme-icon bi-sun-fill"></i>
-                            <span class="ms-2">Light</span>
-                        </button>
-                    </li>
-                    <li>
-                        <button type="button" class="dropdown-item d-flex align-items-center"
-                            data-bs-theme-value="dark" aria-pressed="false">
-                            <i class="bi theme-icon bi-moon-stars-fill"></i>
-                            <span class="ms-2">Dark</span>
-                        </button>
-                    </li>
-                    <li>
-                        <button type="button" class="dropdown-item d-flex align-items-center active"
-                            data-bs-theme-value="auto" aria-pressed="true">
-                            <i class="bi theme-icon bi-circle-half"></i>
-                            <span class="ms-2">Auto</span>
-                        </button>
-                    </li>
-                </ul>
-            </div>
-        </div>
     </main>
     <!-- Modal Syarat & Ketentuan -->
     <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
