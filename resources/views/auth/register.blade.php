@@ -37,6 +37,9 @@
                                         <a href="{{ route('login') }}" class="ms-1 fw-medium">Masuk di sini</a>
                                     </span>
                                 </div>
+                                <div class="alert alert-primary border-0 bg-primary-subtle text-primary-emphasis py-2 px-3 rounded-3 small mt-3 mb-0">
+                                    <i class="fe fe-zap me-1"></i> <strong>Daftar 30 detik:</strong> Langsung gratis <strong>Demo CAT 10 Soal</strong> + <strong>Bab 1 Materi CPNS</strong>!
+                                </div>
                             </div>
 
                             <form method="POST" action="{{ route('register') }}" class="needs-validation" novalidate>
@@ -100,20 +103,6 @@
                                             <div class="invalid-feedback">Silakan buat password minimal 8 karakter.
                                             </div>
                                         @endif
-                                    </div>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="password_confirmation" class="form-label">Konfirmasi Password</label>
-                                    <div class="input-group">
-                                        <input type="password" id="password_confirmation" class="form-control"
-                                            name="password_confirmation" placeholder="Ulangi password" required />
-                                        <button class="btn btn-outline-secondary" type="button"
-                                            onclick="togglePassword('password_confirmation', 'icon-confirm')">
-                                            <i class="fe fe-eye" id="icon-confirm"></i>
-                                        </button>
-                                        <div class="invalid-feedback">Silakan ketik ulang password Anda untuk
-                                            konfirmasi.</div>
                                     </div>
                                 </div>
 

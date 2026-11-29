@@ -212,6 +212,56 @@
                 </div>
 
             </div>
+
+            <!-- FAQ MINI & JAMINAN KEPERCAYAAN -->
+            <div class="row justify-content-center mt-5">
+                <div class="col-lg-10">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white">
+                        <div class="card-body p-4 p-md-5">
+                            <div class="text-center mb-4">
+                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fw-bold mb-2">
+                                    <i class="bi bi-shield-check me-1"></i> JAMINAN &amp; FAQ SINGKAT
+                                </span>
+                                <h4 class="fw-bold text-dark mb-0">Masih Ragu Sebelum Upgrade?</h4>
+                            </div>
+                            <div class="row g-3 g-md-4">
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 bg-light h-100 border">
+                                        <h6 class="fw-bold text-dark mb-1">
+                                            <i class="bi bi-infinity text-primary me-1"></i> Apakah ada biaya langganan bulanan?
+                                        </h6>
+                                        <p class="text-muted small mb-0">Tidak ada! Sekali bayar tanpa perpanjangan otomatis: <strong>{{ $tryoutMandiri->title ?? 'Tryout Premium CPNS' }}</strong> untuk 1x kesempatan simulasi CAT, sedangkan <strong>{{ $tryoutLengkap->title ?? 'Tryout Premium + Materi Pembelajaran (Micro Learning)' }}</strong> aktif selamanya (tryout berkali-kali + full materi).</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 bg-light h-100 border">
+                                        <h6 class="fw-bold text-dark mb-1">
+                                            <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Kapan akses premium aktif?
+                                        </h6>
+                                        <p class="text-muted small mb-0">Akses premium aktif secara <strong>real-time</strong> begitu pembayaran QRIS &amp; bukti transfer terverifikasi.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 bg-light h-100 border">
+                                        <h6 class="fw-bold text-dark mb-1">
+                                            <i class="bi bi-phone-fill text-success me-1"></i> Apakah bisa dikerjakan di HP?
+                                        </h6>
+                                        <p class="text-muted small mb-0">100% bisa! Tampilan simulasi CAT dan modul materi sudah responsif untuk HP, tablet, maupun laptop.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 bg-light h-100 border">
+                                        <h6 class="fw-bold text-dark mb-1">
+                                            <i class="bi bi-journal-check text-primary me-1"></i> Apakah ada pembahasan soalnya?
+                                        </h6>
+                                        <p class="text-muted small mb-0">Setiap paket mendapat 110 soal sesuai kisi-kisi terbaru lengkap dengan skor real-time dan pembahasan detail.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 

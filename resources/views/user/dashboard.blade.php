@@ -127,7 +127,7 @@
             <!-- CARD GRATIS (Urutan ke-2 jika user sudah unlocked) -->
             <div class="col-lg-6 col-12 {{ $isUnlocked ? 'order-2' : 'order-1' }}">
 
-                <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden position-relative hover-card">
+                <div class="card {{ !$isUnlocked ? 'border border-2 border-primary' : 'border-0' }} shadow-sm rounded-4 h-100 overflow-hidden position-relative hover-card">
 
                     <div class="card-body p-4 p-xl-5 d-flex flex-column">
 
@@ -142,8 +142,8 @@
 
                             </div>
                             <div>
-                                <span class="badge bg-primary-subtle text-primary fw-semibold mb-2">
-                                    GRATIS
+                                <span class="badge {{ !$isUnlocked ? 'bg-primary text-white' : 'bg-primary-subtle text-primary' }} fw-semibold mb-2">
+                                    {{ !$isUnlocked ? 'LANGKAH 1 • GRATIS' : 'GRATIS' }}
                                 </span>
 
                                 <h3 class="fw-bold mb-0">
@@ -155,22 +155,27 @@
 
                         <p class="text-muted fs-5 mb-4">
 
-                            Masih ragu dengan kemampuanmu?
-                            Coba <strong>10 soal ujicoba gratis</strong> untuk mengukur kesiapan awal sebelum
-                            menghadapi simulasi CAT sesungguhnya.
+                            Masih ragu dengan kualitas soalnya?
+                            Coba <strong>10 soal simulasi CAT gratis</strong> untuk melihat skor real-time &amp;
+                            pembahasan lengkap sebelum upgrade paket.
 
                         </p>
 
                         <div class="mt-auto">
 
                             <a href="{{ route('demo.index') }}"
-                                class="btn btn-outline-primary btn-lg rounded-pill
+                                class="btn {{ !$isUnlocked ? 'btn-primary shadow-sm' : 'btn-outline-primary' }} btn-lg rounded-pill
                         fw-bold px-4 w-100 py-3">
 
-                                Mulai Ujicoba Gratis
+                                Mulai Simulasi Demo (10 Soal)
                                 <i class="fe fe-arrow-right ms-2"></i>
 
                             </a>
+                            @if (!$isUnlocked)
+                                <div class="text-center mt-2">
+                                    <small class="text-muted">✓ Skor langsung keluar • ✓ Gratis tanpa kartu kredit</small>
+                                </div>
+                            @endif
 
                         </div>
 
