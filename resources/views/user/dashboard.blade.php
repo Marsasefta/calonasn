@@ -564,6 +564,28 @@
                 </div>
             </div>
         </div>
+
+        <!-- ZONA REFRESHING (ICE BREAKER) -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4 hover-card">
+                    <div class="card-body p-3 p-md-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0 fs-3" style="width: 48px; height: 48px;">
+                                🎮
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Kepala mulai ngebul habis latihan TIU &amp; TKP? 😵‍💫</h6>
+                                <p class="text-muted small mb-0">Rehat sebentar di <strong>Zona Refreshing</strong> — main <em>Flappy ASN</em> dulu biar otak adem lagi (hati-hati ketagihan!).</p>
+                            </div>
+                        </div>
+                        <a href="{{ route('game.index') }}" class="btn btn-outline-primary rounded-pill px-4 fw-semibold text-nowrap align-self-start align-self-md-center">
+                            Main Flappy ASN →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
         {{-- <div class="row mt-4">
                 <div class="col-12">
                     <div class="card border-0 shadow-sm">
