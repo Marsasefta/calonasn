@@ -103,6 +103,10 @@ class RegisteredUserController extends Controller
         // Proses registrasi user baru selesai...
         Auth::login($user);
 
+        if ($user->role !== 'admin') {
+            session()->flash('complete_registration_pixel', true);
+        }
+
         // CEK APAKAH USER SEBELUMNYA MEMILIH PAKET
         if (session()->has('selected_package')) {
             $package = session('selected_package');

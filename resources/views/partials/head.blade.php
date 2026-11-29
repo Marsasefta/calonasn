@@ -390,6 +390,9 @@
     'https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', '1537295501099660');
     fbq('track', 'PageView');
+    @if (session('complete_registration_pixel'))
+    fbq('track', 'CompleteRegistration');
+    @endif
     </script>
     <noscript><img height="1" width="1" style="display:none"
     src="https://www.facebook.com/tr?id=1537295501099660&ev=PageView&noscript=1"

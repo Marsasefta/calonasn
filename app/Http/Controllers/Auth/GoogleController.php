@@ -36,6 +36,7 @@ class GoogleController extends Controller
                 ]);
 
                 Auth::login($newUser);
+                session()->flash('complete_registration_pixel', true);
             }
 
             // Cek apakah ada session paket (dari URL register?package=...)
