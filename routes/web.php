@@ -57,6 +57,11 @@ Route::view('/demo-cat', 'demo')->name('demo.cat');
 Route::view('/syarat-ketentuan', 'legal.terms')->name('legal.terms');
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('legal.privacy');
 
+// Refresh CSRF token otomatis saat tab/HP aktif kembali setelah sleep
+Route::get('/csrf-token', function () {
+    return response()->json(['token' => csrf_token()]);
+})->name('csrf.refresh');
+
 // Route Redeem Tryout Gratis
 Route::get('/redeem', [App\Http\Controllers\RedeemController::class, 'index'])->name('redeem.index');
 Route::post('/redeem', [App\Http\Controllers\RedeemController::class, 'process'])->name('redeem.process');

@@ -16,7 +16,35 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $handleExpired = function (\Illuminate\Http\Request $request) {
+            if ($request->hasSession()) {
+                $request->session()->regenerateToken();
+            }
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Sesi halaman kedaluwarsa. Silakan coba lagi.',
+                    'csrf_token' => csrf_token(),
+                ], 419);
+            }
+
+            return redirect()
+                ->back(fallback: url('/'))
+                ->withInput($request->except(['password', 'password_confirmation', '_token']))
+                ->with('error', 'Halaman sempat kedaluwarsa karena lama tidak aktif. Silakan coba kembali.');
+        };
+
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) use ($handleExpired) {
+            return $handleExpired($request);
+        });
+
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e, \Illuminate\Http\Request $request) use ($handleExpired) {
+            if ($e->getStatusCode() === 419) {
+                return $handleExpired($request);
+            }
+
+            return null;
+        });
     })
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
