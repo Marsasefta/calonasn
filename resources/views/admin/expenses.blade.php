@@ -5,7 +5,7 @@
     @include('partials.head')
     <link href="/build/assets/plugins/datatables.net-bs5/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
     <link href="/build/assets/plugins/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css" rel="stylesheet" />
-    <title>Pengeluaran &amp; Biaya Iklan | Admin CalonASN.id</title>
+    <title>Akuntansi &amp; Pengeluaran | Admin CalonASN.id</title>
 </head>
 
 <body>
@@ -19,9 +19,20 @@
                 <div class="row mb-4">
                     <div class="col-12 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                         <div>
-                            <h1 class="mb-1 h2 fw-bold">Catatan Pengeluaran</h1>
-                            <p class="text-muted mb-0">Catat biaya iklan FB/TikTok, server, dan operasional harian beserta rekapnya.</p>
+                            <h1 class="mb-1 h2 fw-bold">Akuntansi &amp; Catatan Pengeluaran</h1>
+                            <p class="text-muted mb-0">Rekap omzet masuk, pengeluaran harian, pendapatan bersih, dan bagi hasil owner (Fentha &amp; Marsa).</p>
                         </div>
+                        <form action="{{ route('admin.expenses.index') }}" method="GET" class="d-flex align-items-center gap-2">
+                            @if ($categoryFilter !== '')
+                                <input type="hidden" name="category" value="{{ $categoryFilter }}">
+                            @endif
+                            <label for="header_month" class="small fw-semibold text-muted text-nowrap mb-0">Periode:</label>
+                            <input type="month" name="month" id="header_month" class="form-control form-control-sm" style="width: auto;"
+                                   value="{{ $monthFilter }}" onchange="this.form.submit()">
+                            @if ($monthFilter !== '')
+                                <a href="{{ route('admin.expenses.index', ['category' => $categoryFilter ?: null]) }}" class="btn btn-sm btn-outline-secondary">Semua Waktu</a>
+                            @endif
+                        </form>
                     </div>
                 </div>
 
@@ -39,41 +50,132 @@
                     </div>
                 @endif
 
-                <!-- 4 Kartu Rekap Pengeluaran -->
+                <!-- 4 Kartu Ringkasan Akuntansi & Bagi Hasil -->
                 <div class="row g-3 mb-4">
-                    <div class="col-6 col-xl-3">
-                        <div class="card border-0 shadow-sm h-100 border-start border-4 border-danger">
-                            <div class="card-body p-3">
-                                <span class="text-muted small fw-semibold text-uppercase">Hari Ini</span>
-                                <h4 class="fw-bolder mb-0 mt-1 text-danger">Rp {{ number_format($todayTotal, 0, ',', '.') }}</h4>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-xl-3">
-                        <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning">
-                            <div class="card-body p-3">
-                                <span class="text-muted small fw-semibold text-uppercase">Bulan Ini</span>
-                                <h4 class="fw-bolder mb-0 mt-1 text-dark">Rp {{ number_format($monthTotal, 0, ',', '.') }}</h4>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-xl-3">
+                    <div class="col-12 col-sm-6 col-xl-3">
                         <div class="card border-0 shadow-sm h-100 border-start border-4 border-primary">
                             <div class="card-body p-3">
-                                <span class="text-muted small fw-semibold text-uppercase">Total Biaya Iklan</span>
-                                <h4 class="fw-bolder mb-0 mt-1 text-primary">Rp {{ number_format($adsTotal, 0, ',', '.') }}</h4>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted small fw-semibold text-uppercase">Omzet ({{ $summaryLabel }})</span>
+                                    <span class="badge bg-primary-subtle text-primary">{{ $summaryRevenueCount }} trx</span>
+                                </div>
+                                <h4 class="fw-bolder mb-1 mt-1 text-primary">Rp {{ number_format($summaryRevenue, 0, ',', '.') }}</h4>
+                                <small class="text-muted">Hari ini: <strong>Rp {{ number_format($todayRevenue, 0, ',', '.') }}</strong></small>
                             </div>
                         </div>
                     </div>
-                    <div class="col-6 col-xl-3">
-                        <div class="card border-0 shadow-sm h-100 border-start border-4 border-secondary">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="card border-0 shadow-sm h-100 border-start border-4 border-danger">
                             <div class="card-body p-3">
-                                <span class="text-muted small fw-semibold text-uppercase">Total Semua Waktu</span>
-                                <h4 class="fw-bolder mb-0 mt-1 text-dark">Rp {{ number_format($allTimeTotal, 0, ',', '.') }}</h4>
+                                <span class="text-muted small fw-semibold text-uppercase">Pengeluaran ({{ $summaryLabel }})</span>
+                                <h4 class="fw-bolder mb-1 mt-1 text-danger">Rp {{ number_format($summaryExpense, 0, ',', '.') }}</h4>
+                                <small class="text-muted">Hari ini: <strong>Rp {{ number_format($todayTotal, 0, ',', '.') }}</strong></small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="card border-0 shadow-sm h-100 border-start border-4 {{ $summaryNetProfit >= 0 ? 'border-success' : 'border-danger' }}">
+                            <div class="card-body p-3">
+                                <span class="text-muted small fw-semibold text-uppercase">Pendapatan Bersih</span>
+                                <h4 class="fw-bolder mb-1 mt-1 {{ $summaryNetProfit >= 0 ? 'text-success' : 'text-danger' }}">
+                                    {{ $summaryNetProfit < 0 ? '-' : '' }}Rp {{ number_format(abs($summaryNetProfit), 0, ',', '.') }}
+                                </h4>
+                                <small class="text-muted">
+                                    Hari ini: <strong>{{ $todayNetProfit < 0 ? '-' : '' }}Rp {{ number_format(abs($todayNetProfit), 0, ',', '.') }}</strong>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning">
+                            <div class="card-body p-3">
+                                <span class="text-muted small fw-semibold text-uppercase">Bagi Hasil 2 Owner (50:50)</span>
+                                <div class="mt-1 d-flex flex-column gap-1">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="small fw-semibold text-dark">Fentha</span>
+                                        <span class="fw-bold text-success">Rp {{ number_format($summarySplit['fentha'], 0, ',', '.') }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="small fw-semibold text-dark">Marsa</span>
+                                        <span class="fw-bold text-success">Rp {{ number_format($summarySplit['marsa'], 0, ',', '.') }}</span>
+                                    </div>
+                                </div>
+                                <small class="text-muted d-block mt-1">Hari ini: Rp {{ number_format($todaySplit['fentha'], 0, ',', '.') }} / owner</small>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- Rekap Akuntansi & Bagi Hasil Per Bulan -->
+                @if ($monthlyRecap->isNotEmpty())
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-light py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div>
+                                <h5 class="mb-0 fw-bold text-dark">Rekap Bulanan &amp; Bagi Hasil Owner</h5>
+                                <small class="text-muted">
+                                    Akumulasi semua waktu: Omzet <strong>Rp {{ number_format($allTimeRevenue, 0, ',', '.') }}</strong> −
+                                    Pengeluaran <strong>Rp {{ number_format($allTimeTotal, 0, ',', '.') }}</strong> =
+                                    Bersih <strong class="{{ $allTimeNetProfit >= 0 ? 'text-success' : 'text-danger' }}">{{ $allTimeNetProfit < 0 ? '-' : '' }}Rp {{ number_format(abs($allTimeNetProfit), 0, ',', '.') }}</strong>
+                                    (Fentha: <strong>Rp {{ number_format($allTimeSplit['fentha'], 0, ',', '.') }}</strong>,
+                                    Marsa: <strong>Rp {{ number_format($allTimeSplit['marsa'], 0, ',', '.') }}</strong>)
+                                </small>
+                            </div>
+                            @if ($monthFilter !== '' || $categoryFilter !== '')
+                                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1">
+                                    Filter Pengeluaran: Rp {{ number_format($filteredTotal, 0, ',', '.') }} ({{ $expenses->count() }} item)
+                                </span>
+                            @endif
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="ps-3">Bulan</th>
+                                            <th class="text-end">Omzet Masuk</th>
+                                            <th class="text-end">Pengeluaran</th>
+                                            <th class="text-end">Pendapatan Bersih</th>
+                                            <th class="text-end">Fentha (50%)</th>
+                                            <th class="text-end">Marsa (50%)</th>
+                                            <th class="text-end pe-3">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($monthlyRecap as $rec)
+                                            <tr class="{{ $targetMonthYm === $rec->ym ? 'table-primary' : '' }}">
+                                                <td class="ps-3 fw-bold text-nowrap">
+                                                    {{ $rec->label }}
+                                                    <div class="small fw-normal text-muted">{{ $rec->tx_count }} trx · {{ $rec->total_items }} pengeluaran</div>
+                                                </td>
+                                                <td class="text-end fw-semibold text-primary text-nowrap">
+                                                    Rp {{ number_format($rec->revenue, 0, ',', '.') }}
+                                                </td>
+                                                <td class="text-end fw-semibold text-danger text-nowrap">
+                                                    Rp {{ number_format($rec->total_amount, 0, ',', '.') }}
+                                                </td>
+                                                <td class="text-end fw-bold text-nowrap {{ $rec->net_profit >= 0 ? 'text-success' : 'text-danger' }}">
+                                                    {{ $rec->net_profit < 0 ? '-' : '' }}Rp {{ number_format(abs($rec->net_profit), 0, ',', '.') }}
+                                                </td>
+                                                <td class="text-end fw-bold text-dark text-nowrap">
+                                                    Rp {{ number_format($rec->fentha_share, 0, ',', '.') }}
+                                                </td>
+                                                <td class="text-end fw-bold text-dark text-nowrap">
+                                                    Rp {{ number_format($rec->marsa_share, 0, ',', '.') }}
+                                                </td>
+                                                <td class="text-end pe-3">
+                                                    <a href="{{ route('admin.expenses.index', ['month' => $rec->ym, 'category' => $categoryFilter ?: null]) }}"
+                                                       class="btn btn-sm {{ $targetMonthYm === $rec->ym ? 'btn-primary' : 'btn-outline-primary' }}">
+                                                        Lihat
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                @endif
 
                 <!-- Form Tambah Pengeluaran Cepat -->
                 <div class="card border-0 shadow-sm mb-4">
@@ -121,34 +223,6 @@
                         </form>
                     </div>
                 </div>
-
-                <!-- Rekap Per Bulan -->
-                @if ($monthlyRecap->isNotEmpty())
-                    <div class="card border-0 shadow-sm mb-4">
-                        <div class="card-body p-3">
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                                <span class="small fw-bold text-uppercase text-muted">Rekap Pengeluaran Per Bulan</span>
-                                @if ($monthFilter !== '' || $categoryFilter !== '')
-                                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1">
-                                        Total Filter: Rp {{ number_format($filteredTotal, 0, ',', '.') }} ({{ $expenses->count() }} item)
-                                    </span>
-                                @endif
-                            </div>
-                            <div class="d-flex flex-wrap gap-2">
-                                @foreach ($monthlyRecap as $rec)
-                                    <a href="{{ route('admin.expenses.index', ['month' => $rec->ym, 'category' => $categoryFilter ?: null]) }}"
-                                       class="btn btn-sm rounded-3 text-start border {{ $monthFilter === $rec->ym ? 'btn-primary text-white' : 'btn-light text-dark' }}">
-                                        <div class="fw-bold" style="font-size: 0.78rem;">{{ $rec->label }}</div>
-                                        <div style="font-size: 0.75rem;">
-                                            Rp {{ number_format((int) $rec->total_amount, 0, ',', '.') }}
-                                            <span class="opacity-75">({{ $rec->total_items }}x)</span>
-                                        </div>
-                                    </a>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                @endif
 
                 <!-- Filter & Tabel Pengeluaran -->
                 <div class="card border-0 shadow-sm">
