@@ -691,6 +691,135 @@
             });
         </script>
     @endif
+    @if ($promo24h && empty($needsPhone))
+        @php
+            $modalDisc = (int) ($promo24h['discount_amount'] ?? 7000);
+            $modalMandiriPrice = max(0, 20000 - $modalDisc);
+            $modalLengkapPrice = max(0, 49000 - $modalDisc);
+            $modalRemainingSec = max(0, (int) ($promo24h['remaining_seconds'] ?? 0));
+        @endphp
+        <div class="modal fade" id="newMemberPromoModal" tabindex="-1" aria-labelledby="newMemberPromoModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="modal-header border-0 text-white px-3 px-sm-4 pt-3 pt-sm-4 pb-3"
+                         style="background: linear-gradient(135deg, #1e40af 0%, #2563eb 60%, #0ea5e9 100%);">
+                        <div>
+                            <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-1 mb-2" style="font-size: 0.72rem;">
+                                🔥 KHUSUS PENDAFTAR BARU
+                            </span>
+                            <h4 class="modal-title fw-bold mb-0 text-white fs-5 fs-sm-4" id="newMemberPromoModalLabel">
+                                Diskon Spesial Rp {{ number_format($modalDisc, 0, ',', '.') }}!
+                            </h4>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white align-self-start" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body p-3 p-sm-4 text-center">
+                        <div class="rounded-3 px-3 py-2 mb-3 d-inline-block" style="background-color: #0f172a; color: #ffffff;">
+                            <span class="d-block fw-semibold" style="font-size: 0.68rem; letter-spacing: 0.6px; color: #fbbf24;">
+                                BERAKHIR DALAM
+                            </span>
+                            <span id="promo-modal-countdown" class="font-monospace fw-bolder fs-3" style="letter-spacing: 1.5px; color: #ffffff;">
+                                --:--:--
+                            </span>
+                        </div>
+
+                        <p class="text-muted small mb-3">
+                            Gunakan kode promo di bawah ini sebelum waktu habis untuk potongan langsung <strong>Rp {{ number_format($modalDisc, 0, ',', '.') }}</strong>:
+                        </p>
+
+                        <div class="d-flex align-items-center justify-content-center gap-2 p-2 rounded-3 border border-warning mb-3"
+                             style="background-color: #fffbeb;">
+                            <span class="font-monospace fw-bolder fs-4 text-primary" id="promo-modal-code">{{ $promo24h['code'] }}</span>
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" id="btn-copy-promo-modal">
+                                Salin
+                            </button>
+                        </div>
+
+                        <div class="row g-2 text-start mb-4">
+                            <div class="col-6">
+                                <div class="p-2 rounded-3 border bg-light h-100">
+                                    <div class="small text-muted">Tryout Mandiri</div>
+                                    <div class="fw-bold text-dark">
+                                        Rp {{ number_format($modalMandiriPrice, 0, ',', '.') }}
+                                        <small class="text-decoration-line-through text-muted fw-normal">20rb</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-2 rounded-3 border border-primary bg-primary-subtle h-100">
+                                    <div class="small text-primary fw-semibold">Paket Super Lengkap</div>
+                                    <div class="fw-bold text-primary">
+                                        Rp {{ number_format($modalLengkapPrice, 0, ',', '.') }}
+                                        <small class="text-decoration-line-through text-muted fw-normal">49rb</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="{{ route('user.pilih-paket') }}" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm">
+                                Klaim Diskon &amp; Pilih Paket <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                            <button type="button" class="btn btn-link text-muted text-decoration-none btn-sm" data-bs-dismiss="modal">
+                                Coba Simulasi Gratis Dulu
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const storageKey = 'new_member_promo_seen_{{ auth()->id() }}';
+                const modalEl = document.getElementById('newMemberPromoModal');
+                const timerEl = document.getElementById('promo-modal-countdown');
+                if (!modalEl || !timerEl || typeof bootstrap === 'undefined') return;
+
+                let remaining = {{ $modalRemainingSec }};
+                const renderTimer = () => {
+                    const sec = Math.max(0, remaining);
+                    const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+                    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+                    const s = String(sec % 60).padStart(2, '0');
+                    timerEl.textContent = `${h}:${m}:${s}`;
+                };
+                renderTimer();
+                const interval = setInterval(() => {
+                    if (remaining <= 0) {
+                        clearInterval(interval);
+                        return;
+                    }
+                    remaining -= 1;
+                    renderTimer();
+                }, 1000);
+
+                const copyBtn = document.getElementById('btn-copy-promo-modal');
+                const codeEl = document.getElementById('promo-modal-code');
+                if (copyBtn && codeEl) {
+                    copyBtn.addEventListener('click', function () {
+                        const code = codeEl.textContent.trim();
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(code).then(() => {
+                                copyBtn.textContent = 'Tersalin!';
+                                copyBtn.classList.replace('btn-outline-primary', 'btn-success');
+                                setTimeout(() => {
+                                    copyBtn.textContent = 'Salin';
+                                    copyBtn.classList.replace('btn-success', 'btn-outline-primary');
+                                }, 2000);
+                            });
+                        }
+                    });
+                }
+
+                if (!sessionStorage.getItem(storageKey)) {
+                    const promoModal = new bootstrap.Modal(modalEl);
+                    promoModal.show();
+                    sessionStorage.setItem(storageKey, '1');
+                }
+            });
+        </script>
+    @endif
 </body>
 
 </html>
