@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 class PaymentProofVerifierService
 {
     /**
-     * Verifikasi bukti pembayaran menggunakan Gemini Vision API dan aturan anti-duplikat.
+     * Verifikasi bukti pembayaran menggunakan OpenAI Vision API dan aturan anti-duplikat.
      *
      * @return array{
      *     auto_approve: bool,
@@ -43,10 +43,10 @@ class PaymentProofVerifierService
             ];
         }
 
-        $apiKey = (string) config('services.gemini.api_key', '');
-        $primaryModel = (string) config('services.gemini.model', 'gemini-2.5-flash');
-        $fallbackModel = (string) config('services.gemini.fallback_model', 'gemini-3.5-flash-lite');
-        $models = array_values(array_unique(array_filter([$primaryModel, $fallbackModel, 'gemini-flash-lite-latest'])));
+        $apiKey = (string) config('services.openai.api_key', '');
+        $primaryModel = (string) config('services.openai.model', 'gpt-4o-mini');
+        $fallbackModel = (string) config('services.openai.fallback_model', 'gpt-4o');
+        $models = array_values(array_unique(array_filter([$primaryModel, $fallbackModel])));
 
         if ($apiKey === '') {
             return [
@@ -54,7 +54,7 @@ class PaymentProofVerifierService
                 'proof_hash' => $proofHash,
                 'proof_reference' => null,
                 'ai_verification_status' => 'api_error',
-                'ai_notes' => 'GEMINI_API_KEY belum dikonfigurasi. Dialihkan ke verifikasi manual admin.',
+                'ai_notes' => 'OPENAI_API_KEY belum dikonfigurasi. Dialihkan ke verifikasi manual admin.',
                 'extracted' => [],
             ];
         }
@@ -79,49 +79,57 @@ class PaymentProofVerifierService
                 . "7. confidence: 'high' jika teks nominal, status berhasil, dan nama penerima terbaca jelas; selain itu 'medium' atau 'low'.\n"
                 . "8. reason: ringkasan singkat hasil pengecekan dalam bahasa Indonesia (maksimal 180 karakter).";
 
-            $payload = [
-                'contents' => [
+            $basePayload = [
+                'temperature' => 0.1,
+                'messages' => [
                     [
-                        'parts' => [
-                            ['text' => $prompt],
+                        'role' => 'user',
+                        'content' => [
+                            ['type' => 'text', 'text' => $prompt],
                             [
-                                'inline_data' => [
-                                    'mime_type' => $mimeType,
-                                    'data' => base64_encode($imageBytes),
+                                'type' => 'image_url',
+                                'image_url' => [
+                                    'url' => "data:{$mimeType};base64," . base64_encode($imageBytes),
+                                    'detail' => 'high',
                                 ],
                             ],
                         ],
                     ],
                 ],
-                'generationConfig' => [
-                    'temperature' => 0.1,
-                    'responseMimeType' => 'application/json',
-                    'responseSchema' => [
-                        'type' => 'OBJECT',
-                        'properties' => [
-                            'is_payment_proof' => ['type' => 'BOOLEAN'],
-                            'transfer_status' => [
-                                'type' => 'STRING',
-                                'enum' => ['success', 'pending', 'failed', 'unknown'],
+                'response_format' => [
+                    'type' => 'json_schema',
+                    'json_schema' => [
+                        'name' => 'payment_proof_verification',
+                        'strict' => true,
+                        'schema' => [
+                            'type' => 'object',
+                            'additionalProperties' => false,
+                            'properties' => [
+                                'is_payment_proof' => ['type' => 'boolean'],
+                                'transfer_status' => [
+                                    'type' => 'string',
+                                    'enum' => ['success', 'pending', 'failed', 'unknown'],
+                                ],
+                                'amount' => ['type' => 'integer'],
+                                'recipient_name' => ['type' => 'string'],
+                                'reference_id' => ['type' => 'string'],
+                                'transaction_time' => ['type' => 'string'],
+                                'confidence' => [
+                                    'type' => 'string',
+                                    'enum' => ['high', 'medium', 'low'],
+                                ],
+                                'reason' => ['type' => 'string'],
                             ],
-                            'amount' => ['type' => 'INTEGER'],
-                            'recipient_name' => ['type' => 'STRING'],
-                            'reference_id' => ['type' => 'STRING'],
-                            'transaction_time' => ['type' => 'STRING'],
-                            'confidence' => [
-                                'type' => 'STRING',
-                                'enum' => ['high', 'medium', 'low'],
+                            'required' => [
+                                'is_payment_proof',
+                                'transfer_status',
+                                'amount',
+                                'recipient_name',
+                                'reference_id',
+                                'transaction_time',
+                                'confidence',
+                                'reason',
                             ],
-                            'reason' => ['type' => 'STRING'],
-                        ],
-                        'required' => [
-                            'is_payment_proof',
-                            'transfer_status',
-                            'amount',
-                            'recipient_name',
-                            'reference_id',
-                            'confidence',
-                            'reason',
                         ],
                     ],
                 ],
@@ -129,16 +137,18 @@ class PaymentProofVerifierService
 
             $response = null;
             foreach ($models as $index => $modelName) {
-                $response = Http::timeout(20)
-                    ->post("https://generativelanguage.googleapis.com/v1beta/models/{$modelName}:generateContent?key={$apiKey}", $payload);
+                $payload = array_merge(['model' => $modelName], $basePayload);
+                $response = Http::withToken($apiKey)
+                    ->timeout(25)
+                    ->post('https://api.openai.com/v1/chat/completions', $payload);
 
                 if ($response->successful()) {
                     break;
                 }
 
                 $hasNextModel = $index < (count($models) - 1);
-                if ($hasNextModel && in_array($response->status(), [404, 429, 503], true)) {
-                    Log::info('Gemini primary model rate-limited, mencoba fallback model', [
+                if ($hasNextModel && in_array($response->status(), [404, 429, 500, 502, 503], true)) {
+                    Log::info('OpenAI primary model gagal/rate-limited, mencoba fallback model', [
                         'transaction_id' => $transaction->id,
                         'failed_model' => $modelName,
                         'status' => $response->status(),
@@ -152,7 +162,7 @@ class PaymentProofVerifierService
 
             if (!$response || !$response->successful()) {
                 $statusCode = $response ? $response->status() : 0;
-                Log::warning('Gemini payment proof verification HTTP error', [
+                Log::warning('OpenAI payment proof verification HTTP error', [
                     'transaction_id' => $transaction->id,
                     'status' => $statusCode,
                     'body' => $response ? mb_substr($response->body(), 0, 500) : '',
@@ -168,7 +178,7 @@ class PaymentProofVerifierService
                 ];
             }
 
-            $rawText = (string) data_get($response->json(), 'candidates.0.content.parts.0.text', '');
+            $rawText = (string) data_get($response->json(), 'choices.0.message.content', '');
             $data = json_decode($rawText, true);
 
             if (!is_array($data)) {
@@ -184,7 +194,7 @@ class PaymentProofVerifierService
 
             return $this->evaluateExtractedResult($transaction, $proofHash, $data);
         } catch (\Throwable $e) {
-            Log::warning('Gemini payment proof verification exception', [
+            Log::warning('OpenAI payment proof verification exception', [
                 'transaction_id' => $transaction->id,
                 'error' => $e->getMessage(),
             ]);
