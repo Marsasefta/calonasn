@@ -439,6 +439,25 @@
                         </div>
                     </div>
 
+                    @if (!$demoIsFull)
+                        <!-- Voucher Terbatas 30 Menit Khusus Selesai Demo -->
+                        <div class="rounded-4 border border-warning p-2.5 px-3 mb-3 text-start d-flex flex-wrap align-items-center justify-content-between gap-2"
+                            style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important; color: #0f172a !important;">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-0.5">
+                                    <span class="badge bg-danger text-white rounded-pill px-2 py-0.5" style="font-size: 0.65rem;">TERBATAS 30 MENIT</span>
+                                    <small class="fw-bold text-danger" id="demo-voucher-countdown">30:00</small>
+                                </div>
+                                <div class="small fw-bold" style="color: #0f172a !important; font-size: 0.8rem;">
+                                    Potongan Rp 7.000 pakai kode <span class="text-primary fw-bolder">ASN2026</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-warning fw-bold rounded-pill px-3 text-dark" id="btn-copy-demo-voucher" onclick="copyDemoVoucher()">
+                                <i class="fe fe-copy me-1"></i> Salin Kode
+                            </button>
+                        </div>
+                    @endif
+
                     @if ($demoIsFull)
                         <div class="card border-2 border-success rounded-4 p-4 text-center mb-3" style="background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%) !important; color: #0f172a !important;">
                             <span class="badge bg-success rounded-pill px-3 py-1 fw-bold mx-auto mb-2" style="color: #ffffff !important;">AKSES FULL AKTIF</span>
@@ -862,6 +881,7 @@
 
             // Lempar skor ke dalam Modal pop-up closing
             document.getElementById('modal-skor-akhir').innerText = totalSkor;
+            startDemoVoucherTimer();
 
             // Evaluasi skor dinamis ringkas (Tetap mempertahankan styling badge pill elegan)
             const evaluasiRingkas = document.getElementById('modal-evaluasi-ringkas');
@@ -881,6 +901,51 @@
             // Panggil modal Bootstrap secara otomatis tanpa jQuery
             var closingModal = new bootstrap.Modal(document.getElementById('closingModal'));
             closingModal.show();
+        }
+
+        function copyDemoVoucher() {
+            const btn = document.getElementById('btn-copy-demo-voucher');
+            if (!btn) return;
+            const originalHtml = btn.innerHTML;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText('ASN2026').then(() => {
+                    btn.innerHTML = '<i class="fe fe-check me-1"></i> Tersalin!';
+                    btn.classList.remove('btn-warning', 'text-dark');
+                    btn.classList.add('btn-success', 'text-white');
+                    setTimeout(() => {
+                        btn.innerHTML = originalHtml;
+                        btn.classList.remove('btn-success', 'text-white');
+                        btn.classList.add('btn-warning', 'text-dark');
+                    }, 2000);
+                });
+            }
+        }
+
+        let demoVoucherInterval = null;
+        function startDemoVoucherTimer() {
+            const el = document.getElementById('demo-voucher-countdown');
+            if (!el) return;
+
+            const storageKey = 'calonasn_demo_voucher_exp';
+            let exp = parseInt(localStorage.getItem(storageKey) || '0', 10);
+            const now = Date.now();
+            if (!exp || exp < now) {
+                exp = now + (30 * 60 * 1000);
+                localStorage.setItem(storageKey, String(exp));
+            }
+
+            if (demoVoucherInterval) clearInterval(demoVoucherInterval);
+            const tick = () => {
+                const diff = Math.max(0, Math.floor((exp - Date.now()) / 1000));
+                const mins = String(Math.floor(diff / 60)).padStart(2, '0');
+                const secs = String(diff % 60).padStart(2, '0');
+                el.textContent = `${mins}:${secs}`;
+                if (diff <= 0 && demoVoucherInterval) {
+                    clearInterval(demoVoucherInterval);
+                }
+            };
+            tick();
+            demoVoucherInterval = setInterval(tick, 1000);
         }
 
         function recordPublicDemo(url) {
