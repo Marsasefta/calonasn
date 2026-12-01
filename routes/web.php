@@ -156,6 +156,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             return redirect()->route('admin.dashboard');
         });
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/konversi', function () {
+            return view('admin.conversion', \App\Services\ConversionFunnel::report());
+        })->name('conversion.index');
         Route::get('/create-bank-soal', [BankSoalController::class, 'createBankSoal'])->name('create-bank-soal');
         Route::get('/list-bank-soal', [BankSoalController::class, 'listBankSoal'])->name('list-bank-soal');
         Route::get('/edit-bank-soal/{id}', [BankSoalController::class, 'editBankSoal'])->name('edit-bank-soal');

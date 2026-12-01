@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Question;
+use App\Services\ConversionFunnel;
 
 class DemoController extends Controller
 {
-    private function getDemoQuestions() 
+    public static function getDemoQuestions()
     {
         // 1. Ambil 3 Soal TWK
         $twk = Question::with(['category', 'options'])
@@ -74,16 +75,19 @@ class DemoController extends Controller
     }
 
     public function start() {
-        $questions = $this->getDemoQuestions();
+        $questions = self::getDemoQuestions();
+        if ($questions) {
+            ConversionFunnel::record('demo_started', auth()->id());
+        }
         return view('user.demo.exam', compact('questions'));
     }
 
     public function finish(Request $request) {
         // 1. Ambil data soal
-        $questions = $this->getDemoQuestions();
+        $questions = self::getDemoQuestions();
         
         // 2. Ambil jawaban dari user
-        $answers = $request->input('jawaban', []);
+        $answers = $request->validate(['jawaban' => ['sometimes', 'array'], 'jawaban.*' => ['nullable', 'string']])['jawaban'] ?? [];
         
         $correct = 0;
         $detailHasil = []; 
@@ -141,6 +145,9 @@ class DemoController extends Controller
         $isLengkap = false;
 
         if ($user) {
+            if ($totalSoal > 0) {
+                ConversionFunnel::record('demo_finished', $user->id);
+            }
             $hasPaket1 = \App\Models\Transaction::where('user_id', $user->id)->where('tryout_id', 1)->whereRaw('LOWER(status) = ?', ['success'])->exists();
             $hasPaket3 = \App\Models\Transaction::where('user_id', $user->id)->where('tryout_id', 3)->whereRaw('LOWER(status) = ?', ['success'])->exists();
             $hasPaketLengkap = \App\Models\Transaction::where('user_id', $user->id)->where('tryout_id', 2)->whereRaw('LOWER(status) = ?', ['success'])->exists();
@@ -160,7 +167,15 @@ class DemoController extends Controller
             'tkpCorrect',
             'hasPaket1',
             'isLengkap'
-        ));
+        ) + ['preview' => self::preview($questions)]);
     }
 
+    public static function preview(array $questions): ?array
+    {
+        return collect($questions)->first(fn (array $question) =>
+            !empty($question['kunci']) && !empty($question['pembahasan'])
+            && $question['pembahasan'] !== 'Pembahasan belum tersedia.'
+            && empty($question['gambar'])
+        );
+    }
 }

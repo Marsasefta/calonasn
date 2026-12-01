@@ -385,6 +385,8 @@ class TransactionController extends Controller
     public function pilihPaket()
     {
         $user = auth()->user();
+        \App\Services\ConversionFunnel::record('packages_viewed', $user->id);
+        $preview = DemoController::preview(DemoController::getDemoQuestions());
 
         // 1. Cek status kepemilikan paket (Case-insensitive)
         $hasPaket1 = Transaction::where('user_id', $user->id)->where('tryout_id', 1)->whereRaw('LOWER(status) = ?', ['success'])->exists();
@@ -406,7 +408,8 @@ class TransactionController extends Controller
             'isLengkap', 
             'tryoutMandiri', 
             'tryoutLengkap',
-            'promo24h'
+            'promo24h',
+            'preview'
         ));
     }
 }

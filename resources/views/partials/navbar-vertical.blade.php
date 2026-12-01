@@ -119,6 +119,13 @@
           </a>
         </li>
 
+        <li class="nav-item">
+          <a class="nav-link rounded px-3 py-2.5 d-flex align-items-center {{ Request::routeIs('admin.conversion.index') ? 'active' : '' }}" href="{{ route('admin.conversion.index') }}">
+            <i class="fe fe-trending-up me-2.5" aria-hidden="true"></i>
+            <span>Konversi</span>
+          </a>
+        </li>
+
         <!-- 4. KELOMPOK PEMASARAN & PUBLIKASI -->
         <li class="nav-item section-heading-item px-3">
           <span class="section-heading-text">Pemasaran & Publikasi</span>

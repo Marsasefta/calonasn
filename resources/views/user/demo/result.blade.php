@@ -159,7 +159,7 @@
                         <small class="text-muted">Cek jawaban yang kamu pilih dan lihat evaluasi kebenarannya.</small>
                     </div>
                     <span class="badge bg-warning-soft text-warning fw-bold px-3 py-2 rounded-pill border border-warning border-opacity-25">
-                        <i class="bi bi-lock-fill me-1"></i> Kunci & Pembahasan Terkunci
+                        <i class="bi bi-journal-text me-1"></i> Ringkasan jawaban
                     </span>
                 </div>
                 <div class="card-body p-3 p-md-4">
@@ -199,19 +199,6 @@
                                         </strong>
                                     </div>
 
-                                    <!-- Locked Discussion Teaser -->
-                                    <div class="lock-overlay-wrapper bg-white border p-3">
-                                        <div class="blurred-content small text-muted">
-                                            <strong>Kunci Jawaban: [X]</strong><br>
-                                            <strong>Pembahasan:</strong> Berdasarkan PermenPAN-RB No. 321 Tahun 2024 dan kisi-kisi resmi BKN, rumus cepat penyelesaian soal tipe ini menggunakan eliminasi pola logika beruntun...
-                                        </div>
-                                        <div class="lock-overlay-center">
-                                            <span class="badge px-3 py-1 rounded-pill shadow-sm small" style="background-color: #0f172a !important; color: #ffffff !important;">
-                                                <i class="bi bi-lock-fill text-warning me-1"></i> Kunci & Trik Lengkap Terkunci
-                                            </span>
-                                        </div>
-                                    </div>
-
                                 </div>
                             </div>
                         @endforeach
@@ -220,9 +207,9 @@
                     <div class="alert alert-warning border-0 rounded-3 mt-4 mb-0 d-flex align-items-center gap-3">
                         <div class="fs-2 text-warning"><i class="bi bi-info-circle-fill"></i></div>
                         <div>
-                            <h6 class="fw-bold mb-1 text-dark">Mau Tahu Kenapa Jawaban Kamu Salah & Bagaimana Trik Cepat Menjawabnya?</h6>
+                            <h6 class="fw-bold mb-1 text-dark">Lihat cara pembahasan soal CalonASN</h6>
                             <p class="small mb-0 text-muted">
-                                Kunci jawaban resmi, formula cepat TIU, pembahasan kontekstual TWK & TKP, serta 110 butir soal simulasi CAT SKD lengkap tersedia eksklusif di paket premium CalonASN.
+                                Buka contoh di bawah. Paket tryout mencakup simulasi CAT SKD 110 soal beserta pembahasannya.
                             </p>
                         </div>
                     </div>
@@ -230,14 +217,16 @@
                 </div>
             </div>
 
+            @include('partials.demo-question-preview')
+
             <!-- Package Selection Section -->
             <div id="pilihan-paket" class="mb-5 pt-3">
                 <div class="text-center mb-4">
                     <span class="badge bg-primary-soft text-primary px-3 py-2 fw-bold text-uppercase rounded-pill mb-2 shadow-sm">
                         <i class="bi bi-gem text-warning me-1"></i> Investasi Kelulusan ASN
                     </span>
-                    <h2 class="fw-bold text-dark mb-1">Buka Akses Penuh Sekarang</h2>
-                    <p class="text-muted">Pilih paket yang paling pas untuk memaksimalkan peluang lolos SKD CPNS 2026 kamu.</p>
+                    <h2 class="fw-bold text-dark mb-1">Lanjutkan latihan setelah demo</h2>
+                    <p class="text-muted">Pilih Mandiri untuk satu simulasi CAT lengkap, atau Super Lengkap untuk latihan berulang dan akses materi belajar.</p>
                 </div>
 
                 <div class="row g-4 justify-content-center align-items-stretch">
