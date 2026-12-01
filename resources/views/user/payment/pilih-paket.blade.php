@@ -30,8 +30,6 @@
 
             @include('partials.promo-24h-banner', ['showCta' => false, 'promo24h' => $promo24h ?? null])
 
-            @include('partials.demo-question-preview')
-
             <div id="daftar-paket" class="row g-4 justify-content-center align-items-stretch">
 
                 <!-- PAKET 1: TRYOUT MANDIRI -->
