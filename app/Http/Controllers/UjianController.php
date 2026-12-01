@@ -10,9 +10,67 @@ use App\Models\Category;
 use App\Models\Tryout;
 use App\Models\Transaction;
 use App\Models\ExamSession;
+use App\Models\ExamAnswer;
 
 class UjianController extends Controller
 {
+
+    /**
+     * Ambil soal acak dengan memprioritaskan soal yang belum pernah dikerjakan user,
+     * lalu melengkapi sisa kuota dari soal lama jika stok soal baru tidak mencukupi.
+     */
+    private function pickPrioritizedQuestions(int $categoryId, int $limit, array $seenQuestionIds, ?bool $hasImage = null)
+    {
+        if ($limit <= 0 || $categoryId <= 0) {
+            return collect();
+        }
+
+        $baseQuery = Question::with(['options', 'category'])->where('category_id', $categoryId);
+
+        if ($hasImage === true) {
+            $baseQuery->whereNotNull('question_image')->where('question_image', '!=', '');
+        } elseif ($hasImage === false) {
+            $baseQuery->where(function ($query) {
+                $query->whereNull('question_image')->orWhere('question_image', '');
+            });
+        }
+
+        $unseen = (clone $baseQuery)
+            ->when(!empty($seenQuestionIds), fn ($query) => $query->whereNotIn('id', $seenQuestionIds))
+            ->inRandomOrder()
+            ->limit($limit)
+            ->get();
+
+        $remaining = $limit - $unseen->count();
+        if ($remaining <= 0) {
+            return $unseen;
+        }
+
+        $pickedIds = $unseen->pluck('id')->all();
+        $fallback = (clone $baseQuery)
+            ->when(!empty($pickedIds), fn ($query) => $query->whereNotIn('id', $pickedIds))
+            ->inRandomOrder()
+            ->limit($remaining)
+            ->get();
+
+        return $unseen->merge($fallback);
+    }
+
+    /**
+     * Acak urutan opsi A-E secara deterministik per sesi ujian agar konsisten saat refresh
+     * namun berbeda di setiap sesi tryout baru.
+     */
+    private function shuffleOptionsForSession($questions, int $sessionId): void
+    {
+        foreach ($questions as $question) {
+            if ($question->relationLoaded('options')) {
+                $shuffled = $question->options
+                    ->sortBy(fn ($option) => md5($sessionId . ':' . $question->id . ':' . $option->id))
+                    ->values();
+                $question->setRelation('options', $shuffled);
+            }
+        }
+    }
 
     // Logika Inti Lock & Unlock (Mendukung Multi-Paket & Retry Ujian)
     public function checkUserAccess($tryoutId)
@@ -149,42 +207,34 @@ class UjianController extends Controller
 
             // --- SESI BARU: GENERATE SOAL ACAK SESUAI BKN ---
             
-            // Ambil ID Kategori (Pastikan penamaan di database sesuai)
-            $catTwk = Category::where('name', 'TWK')->value('id');
-            $catTiu = Category::where('name', 'TIU')->value('id');
-            $catTkp = Category::where('name', 'TKP')->value('id');
+            // Ambil ID soal yang pernah dikerjakan user pada sesi-sesi sebelumnya
+            $seenQuestionIds = ExamAnswer::whereIn(
+                'exam_session_id',
+                ExamSession::where('user_id', $userId)->select('id')
+            )->distinct()->pluck('question_id')->all();
 
-            // Tarik Soal Acak TWK (30) & TKP (45) seperti biasa
-            $twkQuestions = Question::with(['options', 'category'])->where('category_id', $catTwk)->inRandomOrder()->limit(30)->get();
-            $tkpQuestions = Question::with(['options', 'category'])->where('category_id', $catTkp)->inRandomOrder()->limit(45)->get();
+            // Ambil ID Kategori (Pastikan penamaan di database sesuai)
+            $catTwk = (int) Category::where('name', 'TWK')->value('id');
+            $catTiu = (int) Category::where('name', 'TIU')->value('id');
+            $catTkp = (int) Category::where('name', 'TKP')->value('id');
+
+            // Tarik Soal Acak TWK (30) & TKP (45) dengan prioritas soal yang belum pernah dikerjakan
+            $twkQuestions = $this->pickPrioritizedQuestions($catTwk, 30, $seenQuestionIds);
+            $tkpQuestions = $this->pickPrioritizedQuestions($catTkp, 45, $seenQuestionIds);
 
             // ==========================================
             // LOGIKA KHUSUS TIU (MAX 5 GAMBAR)
             // ==========================================
             
-            // Tahap 1: Tarik Soal Gambar TIU (Maksimal 5)
-            $tiuImageQuestions = Question::with(['options', 'category'])
-                ->where('category_id', $catTiu)
-                ->where(function($query) {
-                    $query->whereNotNull('question_image')->where('question_image', '!=', '');
-                })
-                ->inRandomOrder()
-                ->limit(5)
-                ->get();
+            // Tahap 1: Tarik Soal Gambar TIU (Maksimal 5, prioritas belum pernah dikerjakan)
+            $tiuImageQuestions = $this->pickPrioritizedQuestions($catTiu, 5, $seenQuestionIds, true);
 
             // Tahap 2: Hitung kekurangan kuota untuk pas 35 soal
             $imageCount = $tiuImageQuestions->count();
             $textNeeded = 35 - $imageCount;
 
-            // Tahap 3: Tarik Soal Teks TIU murni sesuai sisa kuota
-            $tiuTextQuestions = Question::with(['options', 'category'])
-                ->where('category_id', $catTiu)
-                ->where(function($query) {
-                    $query->whereNull('question_image')->orWhere('question_image', '');
-                })
-                ->inRandomOrder()
-                ->limit($textNeeded)
-                ->get();
+            // Tahap 3: Tarik Soal Teks TIU murni sesuai sisa kuota (prioritas belum pernah dikerjakan)
+            $tiuTextQuestions = $this->pickPrioritizedQuestions($catTiu, $textNeeded, $seenQuestionIds, false);
 
             // Tahap 4: Gabungkan gambar & teks, lalu ACAK ULANG (shuffle) agar posisinya natural
             $tiuQuestions = $tiuImageQuestions->merge($tiuTextQuestions)->shuffle();
@@ -240,6 +290,8 @@ class UjianController extends Controller
         // Ambil state jawaban & ragu-ragu dari Redis; sisa waktu murni dari start_time server
         $tempAnswers = Redis::hgetAll($redisAnswersKey) ?? [];
         $tempRagu = Redis::hgetAll($redisRaguKey) ?? [];
+
+        $this->shuffleOptionsForSession($questions, (int) $session->id);
 
         return view('user.ujian.ujian', compact('questions', 'durationInSeconds', 'tryout', 'tempAnswers', 'tempRagu'));
     }
