@@ -34,6 +34,22 @@ class AdminReportController extends Controller
             ->with('success', "Data laporan ujian milik {$userName} berhasil dihapus.");
     }
 
+    public function toggleHidden(int $id)
+    {
+        $session = ExamSession::with('user')->findOrFail($id);
+        $userName = $session->user?->name ?? 'Peserta';
+        $session->is_hidden = !$session->is_hidden;
+        $session->save();
+
+        $statusText = $session->is_hidden
+            ? "disembunyikan dari daftar peringkat peserta"
+            : "ditampilkan kembali di daftar peringkat peserta";
+
+        return redirect()
+            ->route('admin.reports.index')
+            ->with('success', "Data laporan ujian milik {$userName} berhasil {$statusText}.");
+    }
+
     public function export()
     {
         $filename = 'laporan_tryout_' . now()->format('Ymd_His') . '.csv';

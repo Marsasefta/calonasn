@@ -19,6 +19,7 @@ class ExamSession extends Model
         'score_tkp', 
         'total_score',
         'certificate_token',
+        'is_hidden',
     ];
 
     protected static function booted()
@@ -33,6 +34,7 @@ class ExamSession extends Model
     protected $casts = [
         'start_time' => 'datetime',
         'end_time' => 'datetime',
+        'is_hidden' => 'boolean',
     ];
 
     public function user()

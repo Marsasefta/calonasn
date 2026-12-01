@@ -12,6 +12,7 @@ class RankingController extends Controller
         // Prioritas: Total Skor DESC -> Skor TKP DESC -> Skor TIU DESC -> Skor TWK DESC
         $sessions = ExamSession::with('user')
             ->whereNotNull('end_time')
+            ->where('is_hidden', false)
             ->orderByDesc('total_score')
             ->orderByDesc('score_tkp')
             ->orderByDesc('score_tiu')

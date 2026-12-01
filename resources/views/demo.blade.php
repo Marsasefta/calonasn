@@ -419,42 +419,26 @@
                         $demoPriceMandiri = $demoShowPromo ? 'Rp 13.000' : 'Rp 20.000';
                     @endphp
 
-                    <!-- 1. Box Skor Demo Jelas & Menonjol -->
-                    <div class="d-flex align-items-center justify-content-center gap-2 gap-sm-3 p-2.5 p-sm-3 rounded-4 border mb-3 text-start" style="background-color: #f8fafc !important; color: #0f172a !important;">
-                        <div class="text-center px-2 px-sm-3 border-end">
-                            <span class="small fw-bold d-block text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px; color: #64748b !important;">SKOR DEMO</span>
-                            <div class="d-flex align-items-baseline justify-content-center gap-1">
-                                <h1 class="display-6 display-sm-5 fw-bolder mb-0 lh-1" id="modal-skor-akhir" style="color: #2563eb !important;">0</h1>
-                                <span class="fs-6 fs-sm-5 fw-bold" style="color: #64748b !important;">/ 25</span>
-                            </div>
-                        </div>
-                        <div class="ps-1">
-                            <span id="modal-evaluasi-ringkas" class="badge border border-warning px-2.5 py-1 rounded-pill small fw-bold mb-1" style="background-color: #fef3c7 !important; color: #0f172a !important;">
-                                ⚡ Zona Rawan, Perlu Pemantapan
-                            </span>
-                            <h6 class="fw-bold mb-0 fs-6" style="color: #0f172a !important;">Mau Cek Pembahasan 5 Soal Tadi?</h6>
-                            <span class="small d-block" style="font-size: 0.74rem; line-height: 1.35; color: #475569 !important;">
-                                Pelajari trik jawab <strong style="color: #0f172a !important;">&lt; 1 menit</strong> &amp; kuasai 110 Soal HOTS BKN 2026:
-                            </span>
-                        </div>
-                    </div>
-
                     @if (!$demoIsFull)
-                        <!-- Voucher Terbatas 30 Menit Khusus Selesai Demo -->
-                        <div class="rounded-4 border border-warning p-2.5 px-3 mb-3 text-start d-flex flex-wrap align-items-center justify-content-between gap-2"
+                        <!-- Voucher Terbatas 30 Menit Khusus Selesai Demo (Fokus Utama) -->
+                        <div class="rounded-4 border-2 border-warning p-3 p-sm-4 mb-3 text-center shadow-xs"
                             style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important; color: #0f172a !important;">
-                            <div>
-                                <div class="d-flex align-items-center gap-2 mb-0.5">
-                                    <span class="badge bg-danger text-white rounded-pill px-2 py-0.5" style="font-size: 0.65rem;">TERBATAS 30 MENIT</span>
-                                    <small class="fw-bold text-danger" id="demo-voucher-countdown">30:00</small>
-                                </div>
-                                <div class="small fw-bold" style="color: #0f172a !important; font-size: 0.8rem;">
-                                    Potongan Rp 7.000 pakai kode <span class="text-primary fw-bolder">ASN2026</span>
-                                </div>
+                            <div class="d-inline-flex align-items-center gap-2 bg-white border border-warning rounded-pill px-3 py-1 mb-2 shadow-xs">
+                                <span class="badge bg-danger text-white rounded-pill px-2 py-0.5" style="font-size: 0.7rem;">TERBATAS 30 MENIT</span>
+                                <span class="fs-5 fw-bolder text-danger lh-1" id="demo-voucher-countdown" style="letter-spacing: 0.5px;">30:00</span>
                             </div>
-                            <button type="button" class="btn btn-sm btn-warning fw-bold rounded-pill px-3 text-dark" id="btn-copy-demo-voucher" onclick="copyDemoVoucher()">
-                                <i class="fe fe-copy me-1"></i> Salin Kode
-                            </button>
+                            <h5 class="fw-bolder mb-1" style="color: #0f172a !important;">
+                                Potongan Rp 7.000 Khusus Selesai Demo!
+                            </h5>
+                            <p class="small mb-3" style="color: #475569 !important;">
+                                Gunakan kode promo berikut saat checkout sebelum waktu habis:
+                            </p>
+                            <div class="d-inline-flex flex-wrap align-items-center justify-content-center gap-2 bg-white border border-warning rounded-pill px-3 py-1.5">
+                                <span class="fs-5 fw-bolder text-primary px-2" style="letter-spacing: 1px;">ASN2026</span>
+                                <button type="button" class="btn btn-sm btn-warning fw-bold rounded-pill px-3 text-dark" id="btn-copy-demo-voucher" onclick="copyDemoVoucher()">
+                                    <i class="fe fe-copy me-1"></i> Salin Kode
+                                </button>
+                            </div>
                         </div>
                     @endif
 
@@ -879,8 +863,9 @@
                 }
             });
 
-            // Lempar skor ke dalam Modal pop-up closing
-            document.getElementById('modal-skor-akhir').innerText = totalSkor;
+            // Lempar skor ke dalam Modal pop-up closing (jika elemen ada)
+            const skorAkhirEl = document.getElementById('modal-skor-akhir');
+            if (skorAkhirEl) skorAkhirEl.innerText = totalSkor;
             startDemoVoucherTimer();
 
             // Evaluasi skor dinamis ringkas (Tetap mempertahankan styling badge pill elegan)
