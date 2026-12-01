@@ -45,6 +45,8 @@ class TransactionController extends Controller
         // Jika tryout ditemukan, lempar ke view
         $promo24h = Auth::user()?->newMemberPromo();
 
+        \App\Services\ConversionFunnel::record('checkout_opened', Auth::id());
+
         return view('user.payment.checkout', compact('tryout', 'promo24h'));
     }
 

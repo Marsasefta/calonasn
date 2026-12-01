@@ -840,6 +840,7 @@
         // 8. ENGINE UTAMA HITUNG SKOR SECARA ADIL (TWK/TIU VS TKP SKALA)
         function calculateFinalScore() {
             isExamFinished = true;
+            recordPublicDemo(@json(route('demo.cat.activity', ['stage' => 'finished'], false)));
             let totalSkor = 0;
 
             bankSoal.forEach((soal, i) => {
@@ -882,9 +883,18 @@
             closingModal.show();
         }
 
+        function recordPublicDemo(url) {
+            fetch(url, {
+                method: 'POST',
+                headers: {'X-CSRF-TOKEN': @json(csrf_token())},
+                keepalive: true
+            }).catch(() => {});
+        }
+
         // Jalankan inisialisasi awal saat DOM siap
         document.addEventListener('DOMContentLoaded', function() {
             renderQuestion();
+            recordPublicDemo(@json(route('demo.cat.activity', ['stage' => 'started'], false)));
         });
     </script>
 @endsection

@@ -54,6 +54,11 @@ Route::get('/blog', [App\Http\Controllers\BlogController::class, 'index'])->name
 Route::get('/blog/{slug}', [App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
 
 Route::view('/demo-cat', 'demo')->name('demo.cat');
+Route::post('/demo-cat/activity/{stage}', function (\Illuminate\Http\Request $request, string $stage) {
+    \App\Services\ConversionFunnel::recordPublicDemo($request->session()->getId(), $stage === 'finished');
+
+    return response()->noContent();
+})->whereIn('stage', ['started', 'finished'])->middleware('throttle:12,1')->name('demo.cat.activity');
 Route::view('/syarat-ketentuan', 'legal.terms')->name('legal.terms');
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('legal.privacy');
 

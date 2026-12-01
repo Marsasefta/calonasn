@@ -11,6 +11,7 @@ class ConversionFunnel
         'demo_started' => 'Mulai demo',
         'demo_finished' => 'Selesai demo',
         'packages_viewed' => 'Lihat paket',
+        'checkout_opened' => 'Buka checkout',
         'invoice_created' => 'Tagihan dibuat',
         'proof_uploaded' => 'Bukti diunggah',
         'payment_succeeded' => 'Pembayaran berhasil',
@@ -37,7 +38,29 @@ class ConversionFunnel
             $rows[] = [$label, $count, $total ? number_format(100 * $count / $total, 1) . '%' : '—'];
         }
 
-        return ['total' => $total, 'rows' => $rows];
+        $publicDemo = DB::table('conversion_events')
+            ->where('user_id', 0)
+            ->whereIn('stage', ['public_demo_started', 'public_demo_finished'])
+            ->selectRaw('stage, COUNT(*) as sessions')
+            ->groupBy('stage')
+            ->pluck('sessions', 'stage');
+
+        return [
+            'total' => $total,
+            'rows' => $rows,
+            'publicDemoStarted' => (int) $publicDemo->get('public_demo_started', 0),
+            'publicDemoFinished' => (int) $publicDemo->get('public_demo_finished', 0),
+        ];
+    }
+
+    public static function recordPublicDemo(string $sessionId, bool $finished): void
+    {
+        // Reserve user ID 0 for anonymous events and store only a session fingerprint.
+        $reference = (int) hexdec(substr(hash('sha256', $sessionId), 0, 15));
+        self::record('public_demo_started', 0, $reference);
+        if ($finished) {
+            self::record('public_demo_finished', 0, $reference);
+        }
     }
 
     public static function record(string $stage, int $userId, int $referenceId = 0): void
