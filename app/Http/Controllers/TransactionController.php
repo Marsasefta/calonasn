@@ -13,6 +13,9 @@ use App\Models\Transaction;
 use App\Models\Tryout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 
 
 class TransactionController extends Controller
@@ -164,7 +167,7 @@ class TransactionController extends Controller
     }
 
     // Memproses Upload Bukti Pembayaran (Auto-ACC via AI Vision jika valid, fallback ke antrean admin)
-    public function uploadProof(Request $request, $invoice_number, PaymentProofVerifierService $verifier)
+    public function uploadProof(Request $request, $invoice_number)
     {
         $request->validate([
                 'payment_proof' => 'required|image|mimes:jpeg,png,jpg|max:15360', // 15MB
@@ -174,103 +177,142 @@ class TransactionController extends Controller
                 'payment_proof.mimes' => 'Format gambar harus JPG, JPEG, atau PNG.',
         ]);
 
-        $transaction = Transaction::with(['user', 'tryout'])
-                        ->where('invoice_number', $invoice_number)
-                        ->where('user_id', Auth::id())
-                        ->where('status', 'pending')
-                        ->firstOrFail();
+        $transaction = Transaction::where('invoice_number', $invoice_number)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
 
-        $file = $request->file('payment_proof');
-        $verification = $verifier->verify($transaction, $file);
-        $path = $file->store('bukti_transfer', 'public');
-        $adminEmails = [
-            'fenthalari@gmail.com',
-            'marsasefta02@gmail.com',
-        ];
-
-        if ($verification['auto_approve']) {
-            $transaction->update([
-                'payment_proof' => $path,
-                'proof_hash' => $verification['proof_hash'],
-                'proof_reference' => $verification['proof_reference'],
-                'status' => 'success',
-                'verified_by' => 'ai',
-                'ai_verification_status' => $verification['ai_verification_status'],
-                'ai_notes' => $verification['ai_notes'],
-                'verified_at' => now(),
-            ]);
-
-            if ($transaction->user) {
-                $transaction->user->update(['is_premium' => true]);
-
-                try {
-                    $transaction->user->notify(new PaymentSuccessNotification($transaction));
-                } catch (\Throwable $e) {
-                    Log::warning('Gagal mengirim email PaymentSuccessNotification setelah Auto-ACC AI', [
-                        'transaction_id' => $transaction->id,
-                        'error' => $e->getMessage(),
-                    ]);
-                }
-            }
-
-            try {
-                Notification::route('mail', $adminEmails)->notify(new AdminPaymentNotification($transaction));
-            } catch (\Throwable $e) {
-                Log::warning('Gagal mengirim email AdminPaymentNotification setelah Auto-ACC AI', [
-                    'transaction_id' => $transaction->id,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-
-            session()->flash('purchase_pixel', true);
-
-            return redirect()
-                ->route('payment.success')
-                ->with('success', 'Pembayaran Anda berhasil diverifikasi otomatis! Akses Tryout kini sudah aktif.');
+        $pendingUrl = route('payment.pending', ['invoice' => $invoice_number]);
+        if ($transaction->payment_proof) {
+            return redirect($pendingUrl);
         }
+        abort_unless($transaction->status === 'pending', 404);
 
-        $transaction->update([
-            'payment_proof' => $path,
-            'proof_hash' => $verification['proof_hash'],
-            'proof_reference' => $verification['proof_reference'],
-            'status' => 'pending',
-            'ai_verification_status' => $verification['ai_verification_status'],
-            'ai_notes' => $verification['ai_notes'],
-        ]);
-
+        $path = null;
         try {
-            Notification::route('mail', $adminEmails)->notify(new AdminPaymentNotification($transaction));
-        } catch (\Throwable $e) {
-            Log::warning('Gagal mengirim email AdminPaymentNotification untuk verifikasi manual', [
-                'transaction_id' => $transaction->id,
-                'error' => $e->getMessage(),
-            ]);
+            $path = $request->file('payment_proof')->store('bukti_transfer', 'public');
+            if (!$path) {
+                throw new \RuntimeException('Bukti pembayaran gagal disimpan.');
+            }
+
+            $saved = DB::transaction(function () use ($transaction, $path) {
+                $current = Transaction::lockForUpdate()->findOrFail($transaction->id);
+                if ($current->status !== 'pending' || $current->payment_proof) {
+                    return false;
+                }
+
+                return $current->update(['payment_proof' => $path]);
+            });
+        } catch (\Throwable $exception) {
+            report($exception);
+            return back()->withErrors(['payment_proof' => 'Bukti belum berhasil disimpan. Silakan unggah ulang pada tagihan ini.']);
         }
 
-        session()->flash('purchase_pixel', true);
+        if (!$saved) {
+            Storage::disk('public')->delete($path);
+            return redirect($pendingUrl);
+        }
 
-        return redirect()
-            ->route('payment.pending')
-            ->with('success', 'Bukti transfer berhasil diunggah dan sedang menunggu konfirmasi admin.');
+        $transactionId = $transaction->id;
+        dispatch(static function () use ($transactionId, $path) {
+            app(self::class)->verifyStoredProof($transactionId, $path);
+        })->afterResponse();
+
+        return redirect($pendingUrl)
+            ->with('success', 'Bukti pembayaran sudah diterima. Tidak perlu bayar atau unggah ulang.');
     }
 
-    public function success()
+    private function verifyStoredProof(int $transactionId, string $path): void
+    {
+        $transaction = Transaction::with(['user', 'tryout'])->find($transactionId);
+        if (!$transaction || $transaction->status !== 'pending' || $transaction->payment_proof !== $path) {
+            return;
+        }
+
+        try {
+            $file = new UploadedFile(Storage::disk('public')->path($path), basename($path), null, null, true);
+            $verification = app(PaymentProofVerifierService::class)->verify($transaction, $file);
+        } catch (\Throwable $exception) {
+            report($exception);
+            $verification = [
+                'auto_approve' => false,
+                'proof_hash' => null,
+                'proof_reference' => null,
+                'ai_verification_status' => 'api_error',
+                'ai_notes' => 'Verifikasi otomatis gagal. Bukti tersedia untuk pemeriksaan admin.',
+            ];
+        }
+
+        $updated = DB::transaction(function () use ($transaction, $path, $verification) {
+            $current = Transaction::lockForUpdate()->find($transaction->id);
+            if (!$current || $current->status !== 'pending' || $current->payment_proof !== $path) {
+                return false;
+            }
+
+            $current->fill([
+                'proof_hash' => $verification['proof_hash'],
+                'proof_reference' => $verification['proof_reference'],
+                'ai_verification_status' => $verification['ai_verification_status'],
+                'ai_notes' => $verification['ai_notes'],
+            ]);
+
+            if ($verification['auto_approve']) {
+                $current->fill(['status' => 'success', 'verified_by' => 'ai', 'verified_at' => now()]);
+                $current->user?->update(['is_premium' => true]);
+            }
+
+            $current->save();
+            return true;
+        });
+
+        if (!$updated) {
+            return;
+        }
+
+        $transaction->refresh();
+        if ($verification['auto_approve'] && $transaction->user) {
+            try {
+                $transaction->user->notify(new PaymentSuccessNotification($transaction));
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        $adminEmails = ['fenthalari@gmail.com'];
+        if (app()->environment('production')) {
+            $adminEmails[] = 'marsasefta02@gmail.com';
+        }
+
+        try {
+            Notification::route('mail', $adminEmails)
+                ->notify(new AdminPaymentNotification($transaction));
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+    }
+
+    public function success(Request $request)
     {
         $transaction = Transaction::where('user_id', Auth::id())
                         ->whereIn('status', ['success', 'paid'])
+                        ->when($request->filled('invoice'), fn ($query) => $query->where('invoice_number', $request->string('invoice')->toString()))
                         ->latest()
                         ->first();
 
         return view('user.payment.payment-success', compact('transaction'));
     }
 
-    public function pending()
+    public function pending(Request $request)
     {
         Transaction::deleteExpiredPendingPaymentsForUser(auth()->id());
 
         $transaction = Transaction::where('user_id', auth()->id())
+            ->when($request->filled('invoice'), fn ($query) => $query->where('invoice_number', $request->string('invoice')->toString()))
             ->latest()
             ->first();
+
+        if ($transaction && in_array($transaction->status, ['success', 'paid'], true)) {
+            return redirect()->route('payment.success', ['invoice' => $transaction->invoice_number]);
+        }
 
         return view('user.payment.payment-pending', compact('transaction'));
     }
@@ -342,6 +384,7 @@ class TransactionController extends Controller
     {
         // Ambil transaksi terakhir milik user yang sedang login
         $transaction = \App\Models\Transaction::where('user_id', auth()->id())
+                        ->when($request->filled('invoice'), fn ($query) => $query->where('invoice_number', $request->string('invoice')->toString()))
                         ->latest()
                         ->first();
 

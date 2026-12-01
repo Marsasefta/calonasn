@@ -46,22 +46,21 @@
                             <h2 class="fw-bold mb-2 text-dark">Pembayaran Sedang Diperiksa</h2>
                             <p class="text-muted mb-4 lead fs-6">
                                 Terima kasih! Bukti transfer Anda telah berhasil kami terima. <br>
-                                Saat ini Admin sedang melakukan validasi mutasi bank. Paket tryout Anda akan otomatis
-                                terbuka setelah disetujui.
+                                Sistem akan memeriksa bukti secara otomatis. Jika perlu, admin akan melanjutkan pemeriksaan.
+                                Paket tryout terbuka setelah pembayaran disetujui.
                             </p>
 
                             <div class="bg-warning-soft p-4 rounded mb-4 text-center border border-warning border-opacity-25"
                                 style="background-color: #fff9e6;">
                                 <p class="mb-1 text-muted small fw-medium">Status Transaksi Saat Ini:</p>
                                 <h3 class="text-warning fw-bold mb-0">
-                                    <i class="fe fe-refresh-cw me-1 align-middle"></i> MENUNGGU VERIFIKASI ADMIN
+                                    <i class="fe fe-refresh-cw me-1 align-middle"></i> MENUNGGU VERIFIKASI
                                 </h3>
                             </div>
 
                             <div class="alert alert-info text-start small border-0 shadow-sm mb-4">
                                 <i class="fe fe-info me-2"></i>
-                                Proses pengecekan biasanya memakan waktu <strong>5 - 15 menit</strong>. Anda dapat
-                                meninggalkan halaman ini atau menutup browser, status pemesanan tetap dapat Anda pantau
+                                Anda dapat menutup halaman ini. Status pemesanan tetap dapat Anda pantau
                                 melalui menu <strong>Riwayat Transaksi</strong>.
                             </div>
 
@@ -94,16 +93,16 @@
             const checkInterval = setInterval(function() {
 
                 // Tembak route check status yang ada di controller
-                fetch("{{ route('payment.check.status') }}")
+                fetch(@json(route('payment.check.status', ['invoice' => $transaction?->invoice_number])))
                     .then(response => response.json())
                     .then(data => {
 
                         // Jika admin klik ACC / status jadi success
-                        if (data.status === 'success') {
+                        if (data.status === 'success' || data.status === 'paid') {
                             clearInterval(checkInterval);
 
                             // Arahkan ke halaman Sukses Pembayaran milikmu
-                            window.location.href = "{{ route('payment.success') }}";
+                            window.location.href = @json(route('payment.success', ['invoice' => $transaction?->invoice_number]));
                         }
 
                         // Jika admin klik TOLAK / status jadi failed atau canceled
