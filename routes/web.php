@@ -170,6 +170,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/update-bank-soal/{id}', [BankSoalController::class, 'updateBankSoal'])->name('update-bank-soal');
         Route::delete('/delete-bank-soal/{id}', [BankSoalController::class, 'destroyBankSoal'])->name('delete-bank-soal');
         Route::get('/import-bank-soal', [BankSoalController::class, 'importForm'])->name('import-bank-soal');
+        Route::get('/import-bank-soal/template', [BankSoalController::class, 'downloadTemplate'])->name('import-bank-soal.template');
         Route::post('/import-bank-soal-process', [BankSoalController::class, 'importBankSoal'])->name('import-bank-soal-process');
         Route::get('/create-tryout', [CreateTryoutController::class, 'createTryout'])->name('create-tryout');
         Route::post('/store-bank-soal', [BankSoalController::class, 'storeBankSoal'])->name('store-bank-soal');

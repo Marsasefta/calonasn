@@ -88,6 +88,24 @@
                 <div class="row">
                     <div class="col-lg-12 col-12">
                         @if($questions->count() > 0)
+                            @php
+                                $categoryCounts = $questions->groupBy(fn ($q) => strtoupper(trim($q->category->name ?? '')))->map->count();
+                            @endphp
+                            <ul class="nav nav-pills mb-3 gap-2" id="question-category-tabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button type="button" class="nav-link active fw-semibold" data-category="">
+                                        Semua <span class="badge bg-white text-primary ms-1">{{ $questions->count() }}</span>
+                                    </button>
+                                </li>
+                                @foreach(['TWK', 'TIU', 'TKP'] as $catName)
+                                    <li class="nav-item" role="presentation">
+                                        <button type="button" class="nav-link fw-semibold" data-category="{{ $catName }}">
+                                            {{ $catName }} <span class="badge bg-light text-dark ms-1">{{ $categoryCounts[$catName] ?? 0 }}</span>
+                                        </button>
+                                    </li>
+                                @endforeach
+                            </ul>
+
                             <div class="table-responsive">
                                 <table class="table table-bordered table-hover table-striped nowrap" id="questions-table" style="width:100%">
                                     <thead class="table-light">
@@ -168,7 +186,7 @@
             });
 
             if (window.jQuery && $.fn.DataTable) {
-                $('#questions-table').DataTable({
+                const questionsTable = $('#questions-table').DataTable({
                     responsive: true,
                     autoWidth: false,
                     pageLength: 10,
@@ -188,6 +206,21 @@
                             next: 'Berikutnya'
                         }
                     }
+                });
+
+                questionsTable.on('order.dt search.dt', function () {
+                    let i = 1;
+                    questionsTable.cells(null, 0, { search: 'applied', order: 'applied' }).every(function () {
+                        this.data(i++);
+                    });
+                }).draw();
+
+                $('#question-category-tabs').on('click', '.nav-link', function () {
+                    $('#question-category-tabs .nav-link').removeClass('active');
+                    $(this).addClass('active');
+
+                    const selectedCat = $(this).data('category') || '';
+                    questionsTable.column(3).search(selectedCat ? '^' + selectedCat + '$' : '', true, false).draw();
                 });
             }
         });

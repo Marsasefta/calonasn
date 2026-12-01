@@ -202,16 +202,20 @@ class BankSoalController extends Controller
         return view('admin.import_bank_soal', compact('tryouts', 'categories'));
     }
 
+    public function downloadTemplate()
+    {
+        return Excel::download(new \App\Exports\SoalTemplateExport(), 'template_import_bank_soal.xlsx');
+    }
+
     public function importBankSoal(Request $request)
     {
         $request->validate([
             'file' => 'required|file|mimes:csv,txt,xlsx,xls',
-            'tryout_id' => 'required|exists:tryouts,id',
         ]);
 
         try {
-            // Deklarasikan objek import-nya dulu
-            $importData = new \App\Imports\SoalImport($request->tryout_id);
+            $tryoutId = (int) ($request->input('tryout_id') ?: (Tryout::value('id') ?? 1));
+            $importData = new \App\Imports\SoalImport($tryoutId);
             
             // Eksekusi Import
             \Maatwebsite\Excel\Facades\Excel::import($importData, $request->file('file'));

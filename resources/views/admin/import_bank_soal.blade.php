@@ -51,28 +51,17 @@
 
                 <div class="row">
                     <div class="col-lg-8 col-12">
+                        <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span class="text-muted small">Gunakan template resmi agar kolom sesuai format import.</span>
+                            <a href="{{ route('admin.import-bank-soal.template') }}" class="btn btn-outline-success btn-sm fw-semibold">
+                                <i class="fe fe-download me-1"></i> Download Template Excel (.xlsx)
+                            </a>
+                        </div>
                         <form action="{{ route('admin.import-bank-soal-process') }}" method="POST"
                             enctype="multipart/form-data" class="needs-validation" novalidate>
                             @csrf
                             <div class="card mb-4">
                                 <div class="card-body">
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Pilih Paket Tryout</label>
-                                        <select name="tryout_id" class="form-select" required>
-                                            <option value="">Pilih tryout...</option>
-                                            @foreach ($tryouts as $tryout)
-                                                <option value="{{ $tryout->id }}"
-                                                    {{ old('tryout_id') == $tryout->id ? 'selected' : '' }}>
-                                                    {{ $tryout->title }} @if ($tryout->schedule_at)
-                                                        ({{ date('d M Y', strtotime($tryout->schedule_at)) }})
-                                                    @endif
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <small class="text-muted">Semua soal dalam file Excel akan dimasukkan ke paket
-                                            Tryout ini.</small>
-                                    </div>
 
                                     <div class="mb-4">
                                         <label class="form-label">Upload File Excel Soal</label>
