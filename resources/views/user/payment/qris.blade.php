@@ -445,6 +445,20 @@
                 });
             }
 
+            // Auto-polling status pembayaran (jika GoPay Merchant webhook sudah ACC otomatis)
+            setInterval(function() {
+                fetch(@json(route('payment.check.status', ['invoice' => $transaction->invoice_number])), {
+                    headers: { 'Accept': 'application/json' }
+                })
+                .then(res => res.ok ? res.json() : null)
+                .then(data => {
+                    if (data && data.status === 'success') {
+                        window.location.href = @json(route('payment.success'));
+                    }
+                })
+                .catch(() => {});
+            }, 4000);
+
             if (typeof fbq === 'function') {
                 fbq('track', 'AddPaymentInfo', {
                     content_name: @json($transaction->tryout->title ?? 'Paket Tryout CPNS'),

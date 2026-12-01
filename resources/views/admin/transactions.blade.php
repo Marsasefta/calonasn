@@ -139,6 +139,8 @@
                                                             <span class="badge bg-success">Success</span>
                                                             @if ($transaction->verified_by === 'ai')
                                                                 <span class="badge bg-primary-soft text-primary border border-primary-subtle ms-1" title="{{ $transaction->ai_notes }}">Auto-ACC AI</span>
+                                                            @elseif ($transaction->verified_by === 'gopay_notif')
+                                                                <span class="badge bg-info-soft text-info border border-info-subtle ms-1" title="{{ $transaction->ai_notes }}">Auto-ACC GoPay</span>
                                                             @endif
                                                         @elseif ($isPending)
                                                             <span class="badge bg-info text-dark">Cek Bukti</span>

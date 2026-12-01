@@ -325,3 +325,7 @@ Route::get('/test-email', function (\Illuminate\Http\Request $request) {
 });
 
 require __DIR__.'/auth.php';
+
+Route::post('/api/webhook/gopay-merchant', [\App\Http\Controllers\GopayWebhookController::class, 'handle'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class])
+    ->name('webhook.gopay-merchant');

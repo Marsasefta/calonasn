@@ -32,13 +32,14 @@ class AdminPaymentNotification extends Notification
         $userEmail = $this->transaction->user->email ?? '-';
         $tryoutTitle = $this->transaction->tryout->title ?? 'Paket Tryout';
         $nominal = number_format((int) $this->transaction->total_amount, 0, ',', '.');
-        $isAutoApprovedByAi = $this->transaction->verified_by === 'ai' && $this->transaction->status === 'success';
+        $isAutoApproved = in_array($this->transaction->verified_by, ['ai', 'gopay_notif'], true) && $this->transaction->status === 'success';
+        $autoLabel = $this->transaction->verified_by === 'gopay_notif' ? 'Notif GoPay Merchant' : 'AI';
 
-        if ($isAutoApprovedByAi) {
+        if ($isAutoApproved) {
             $mail = (new MailMessage)
-                ->subject('[Auto-ACC AI] Pembayaran Lunas: Invoice #' . $this->transaction->invoice_number)
+                ->subject("[Auto-ACC {$autoLabel}] Pembayaran Lunas: Invoice #" . $this->transaction->invoice_number)
                 ->greeting('Halo Admin CalonASN.id,')
-                ->line("Peserta **{$userName}** ({$userEmail}) telah mengunggah bukti pembayaran dan **sudah dikonfirmasi otomatis (Auto-ACC) oleh AI** sehingga status akunnya kini sudah **Premium**.")
+                ->line("Peserta **{$userName}** ({$userEmail}) telah melakukan pembayaran dan **sudah dikonfirmasi otomatis (Auto-ACC) oleh {$autoLabel}** sehingga status akunnya kini sudah **Premium**.")
                 ->line('Detail transaksi:')
                 ->line('• No. Invoice: ' . $this->transaction->invoice_number)
                 ->line('• Paket: ' . $tryoutTitle)

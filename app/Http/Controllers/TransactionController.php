@@ -119,9 +119,21 @@ class TransactionController extends Controller
 
         // --- 3. JIKA TIDAK ADA TAGIHAN PENDING (BUAT TRANSAKSI FRESH BARU) ---
         $invoiceNumber = 'INV-' . date('Ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(5));
-        $uniqueCode = rand(1, 199); 
-        
         $hargaSetelahDiskon = max(0, $amount - $discountAmount);
+        $uniqueCode = rand(1, 199);
+        for ($attempt = 0; $attempt < 20; $attempt++) {
+            $candidateTotal = $hargaSetelahDiskon + $uniqueCode;
+            $existsActive = Transaction::where('status', 'pending')
+                ->where('total_amount', $candidateTotal)
+                ->where(function ($q) {
+                    $q->whereNull('expired_at')->orWhere('expired_at', '>', now());
+                })
+                ->exists();
+            if (!$existsActive) {
+                break;
+            }
+            $uniqueCode = rand(1, 499);
+        }
         $totalAmount = $hargaSetelahDiskon + $uniqueCode;
         $expiredAt = now()->addHour(); 
 
