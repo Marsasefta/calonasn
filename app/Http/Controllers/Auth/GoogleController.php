@@ -5,13 +5,24 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
+use App\Services\ReferralProgram;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Exception;
 
 class GoogleController extends Controller
 {
-    public function redirectToGoogle()
+    public function redirectToGoogle(Request $request)
     {
+        if ($request->has('referral_code')) {
+            $code = $request->validate(['referral_code' => ['nullable', 'string', 'max:16']])['referral_code'] ?? null;
+            $referrer = ReferralProgram::resolveReferrer($code);
+            if ($code && !$referrer) {
+                return redirect()->route('register')->withInput()->withErrors(['referral_code' => 'Kode referral tidak aktif.']);
+            }
+            $request->session()->put('referral_code', $code);
+        }
+
         return Socialite::driver('google')->redirect();
     }
 
@@ -28,16 +39,19 @@ class GoogleController extends Controller
                 Auth::login($user);
             } else {
                 // Jika belum ada, buat user baru (Register otomatis)
-                $newUser = User::create([
+                $newUser = new User([
                     'name' => $googleUser->getName(),
                     'email' => $googleUser->getEmail(),
                     'google_id' => $googleUser->getId(),
                     'password' => bcrypt(str()->random(16)),// password acak aman
                 ]);
+                $newUser->referred_by = ReferralProgram::resolveReferrer(session('referral_code'))?->id;
+                $newUser->save();
 
                 Auth::login($newUser);
                 session()->flash('complete_registration_pixel', true);
             }
+            session()->forget('referral_code');
 
             // Cek apakah ada session paket (dari URL register?package=...)
             if (session()->has('selected_package')) {

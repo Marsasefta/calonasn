@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ReferralProgram;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,6 +75,7 @@ class RegisteredUserController extends Controller
             'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+\s\-]+$/'],
             'password' => ['required', Rules\Password::defaults()],
             'terms' => ['accepted'],
+            'referral_code' => ['nullable', 'string', 'max:16'],
         ], [
             'name.regex' => 'Format nama hanya boleh menggunakan huruf, spasi, titik, koma, tanda petik, atau tanda hubung.',
             'phone.regex' => 'Nomor WhatsApp / telepon hanya boleh berisi angka dan tanda (+ / -).',
@@ -90,13 +92,22 @@ class RegisteredUserController extends Controller
             $role = 'admin';
         }
 
-        $user = User::create([
+        $code = $request->input('referral_code', $request->session()->get('referral_code'));
+        $referrer = ReferralProgram::resolveReferrer($code);
+        if ($code && !$referrer) {
+            throw ValidationException::withMessages(['referral_code' => 'Kode referral tidak aktif.']);
+        }
+
+        $user = new User([
             'name' => $request->name,
             'email' => $request->email,
             'phone' => $request->phone,
             'password' => Hash::make($request->password),
             'role' => $role,
         ]);
+        $user->referred_by = $role === 'user' ? $referrer?->id : null;
+        $user->save();
+        $request->session()->forget('referral_code');
 
         event(new Registered($user));
 

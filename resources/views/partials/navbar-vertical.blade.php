@@ -104,6 +104,12 @@
             <span>Transaksi & Keuangan</span>
           </a>
         </li>
+        <li class="nav-item">
+          <a class="nav-link rounded px-3 py-2.5 d-flex align-items-center {{ request()->routeIs('admin.referral.*') ? 'active' : '' }}" href="{{ route('admin.referral.index') }}">
+            <i class="fe fe-gift me-2.5" aria-hidden="true"></i>
+            <span>Klaim Bonus Referral</span>
+          </a>
+        </li>
 
         <li class="nav-item">
           <a class="nav-link rounded px-3 py-2.5 d-flex align-items-center {{ Request::routeIs('admin.expenses.*') ? 'active' : '' }}" href="{{ route('admin.expenses.index') }}">

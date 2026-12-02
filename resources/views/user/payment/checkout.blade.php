@@ -97,7 +97,6 @@
                             <form action="{{ route('checkout.process') }}" method="POST">
                                 @csrf
                                 <input type="hidden" name="tryout_id" value="{{ $tryout->id ?? 1 }}">
-                                <input type="hidden" name="amount" value="{{ $tryout->price ?? 50000 }}">
 
                                 <input type="hidden" name="promo_code_id" id="hidden_promo_id" value="">
 

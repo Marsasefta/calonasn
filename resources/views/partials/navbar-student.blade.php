@@ -182,6 +182,11 @@
                                 <i class="fe fe-clock nav-icon"></i> Riwayat Transaksi
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('referral.*') ? 'active' : '' }}" href="{{ route('referral.index') }}">
+                                <i class="fe fe-gift nav-icon" aria-hidden="true"></i> Referral &amp; Bonus
+                            </a>
+                        </li>
                     </ul>
                 </div>
 

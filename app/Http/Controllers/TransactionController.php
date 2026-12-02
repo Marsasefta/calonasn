@@ -57,10 +57,10 @@ class TransactionController extends Controller
     public function process(Request $request)
     {
         $userId = Auth::id();
-        $tryoutId = $request->tryout_id;
-        
-        // Ambil harga asli paket
-        $amount = $request->amount ?? 50000; 
+        $data = $request->validate(['tryout_id' => ['required', 'integer', 'exists:tryouts,id']]);
+        $tryout = Tryout::findOrFail($data['tryout_id']);
+        $tryoutId = $tryout->id;
+        $amount = (int) ($tryout->price ?? 50000);
 
         // --- 1. AMBIL LOGIKA PROMO CODE TERLEBIH DAHULU ---
         $discountAmount = 0;
@@ -97,6 +97,7 @@ class TransactionController extends Controller
 
             // Update data transaksi lama di database
             $pendingTx->update([
+                'amount' => $amount,
                 'promo_code_id'   => $promoCodeId,
                 'discount_amount' => $discountAmount,
                 'total_amount'    => $totalAmount,

@@ -54,6 +54,8 @@ Route::get('/blog', [App\Http\Controllers\BlogController::class, 'index'])->name
 Route::get('/blog/{slug}', [App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
 
 Route::view('/demo-cat', 'demo')->name('demo.cat');
+Route::get('/ref/{code}', [\App\Http\Controllers\ReferralController::class, 'follow'])
+    ->whereAlphaNumeric('code')->name('referral.follow');
 Route::post('/demo-cat/activity/{stage}', function (\Illuminate\Http\Request $request, string $stage) {
     \App\Services\ConversionFunnel::recordPublicDemo($request->session()->getId(), $stage === 'finished');
 
@@ -82,6 +84,8 @@ Route::get('auth/google/callback', [GoogleController::class, 'handleGoogleCallba
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');    
+    Route::get('/referral', [\App\Http\Controllers\ReferralController::class, 'index'])->name('referral.index');
+    Route::post('/referral/klaim', [\App\Http\Controllers\ReferralController::class, 'claim'])->name('referral.claim');
 
     
     // Rute halaman Pilih Paket
@@ -157,6 +161,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Admin routes with /admin/ prefix and admin middleware
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/klaim-pulsa', [\App\Http\Controllers\ReferralController::class, 'adminIndex'])->name('referral.index');
+        Route::patch('/klaim-pulsa/{claim}', [\App\Http\Controllers\ReferralController::class, 'update'])->name('referral.update');
         Route::get('/', function () {
             return redirect()->route('admin.dashboard');
         });

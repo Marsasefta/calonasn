@@ -136,6 +136,16 @@
                                 </div>
 
                                 <div class="mb-3">
+                                    <label for="referral_code" class="form-label">Kode Referral <span class="text-muted">(opsional)</span></label>
+                                    <input type="text" id="referral_code" name="referral_code" maxlength="16"
+                                        class="form-control @error('referral_code') is-invalid @enderror"
+                                        value="{{ old('referral_code', session('referral_code')) }}" placeholder="Contoh K7MX4" autocapitalize="characters" spellcheck="false">
+                                    @error('referral_code')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="mb-3">
                                     <div class="form-check">
                                         <input type="checkbox"
                                             class="form-check-input @error('terms') is-invalid @enderror"
@@ -304,6 +314,9 @@
         });
 
         document.getElementById('btn-google').addEventListener('click', function(e) {
+            const url = new URL(this.href);
+            url.searchParams.set('referral_code', document.getElementById('referral_code').value.trim());
+            this.href = url.toString();
             // Menampilkan loading SweetAlert2 sebelum pindah halaman
             Swal.fire({
                 title: 'Menghubungkan ke Google...',
