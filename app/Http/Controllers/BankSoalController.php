@@ -97,6 +97,13 @@ class BankSoalController extends Controller
         return view('admin.list_bank_soal', compact('questions', 'tryouts', 'categories'));
     }
 
+    public function previewBankSoal(Question $question)
+    {
+        $question->load(['tryout', 'category', 'options']);
+
+        return view('admin.preview_bank_soal', compact('question'));
+    }
+
     public function editBankSoal($id)
     {
         $question = Question::with('options')->findOrFail($id);

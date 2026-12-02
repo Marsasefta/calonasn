@@ -140,6 +140,9 @@
                                                 </td>
                                                 <td>
                                                     <div class="btn-group btn-group-sm" role="group">
+                                                        <a href="{{ route('admin.preview-bank-soal', $question) }}" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
+                                                            <i class="fe fe-eye" aria-hidden="true"></i> Pratinjau
+                                                        </a>
                                                         <a href="{{ route('admin.edit-bank-soal', $question->id) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                                             <i class="fe fe-edit"></i>
                                                         </a>

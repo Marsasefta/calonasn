@@ -42,7 +42,7 @@ return [
     ],
 
     'fonnte' => [
-        'token' => env('FONNTE_TOKEN', '5rRz63cJeb6xtTckZoUi'),
+        'token' => env('FONNTE_TOKEN'),
     ],
 
     'openai' => [
