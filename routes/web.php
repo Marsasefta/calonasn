@@ -97,6 +97,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/checkout/process', [TransactionController::class, 'process'])->name('checkout.process');
     // --- TAMBAHKAN DUA BARIS BARU INI ---
     Route::get('/payment/qris/{invoice_number}', [TransactionController::class, 'qris'])->name('payment.qris');
+    Route::get('/payment/qris-ujicoba/{invoice_number}', fn (string $invoice_number) =>
+        redirect()->route('payment.qris-trial', $invoice_number));
+    Route::get('/payment/qris-otomatis/{invoice_number}', [\App\Http\Controllers\GoqrisTrialController::class, 'checkoutPreview'])->name('payment.qris-trial');
+    Route::get('/payment/qris-otomatis/{id}/sukses', [\App\Http\Controllers\GoqrisTrialController::class, 'automaticSuccess'])
+        ->whereUuid('id')->name('payment.qris-trial.success');
+    Route::post('/payment/qris-otomatis/{invoice_number}', [\App\Http\Controllers\GoqrisTrialController::class, 'createCheckoutTrial'])
+        ->middleware('throttle:3,1')->block(15, 15)->name('payment.qris-trial.create');
+    Route::post('/checkout/otomatis', [\App\Http\Controllers\GoqrisTrialController::class, 'startAutomaticCheckout'])
+        ->middleware('throttle:3,1')->block(15, 15)->name('checkout.automatic');
     Route::post('/payment/upload/{invoice_number}', [TransactionController::class, 'uploadProof'])->name('payment.upload');
     // -------------------------------------
     Route::get('/payment-pending', [TransactionController::class, 'pending'])->name('payment.pending');
@@ -161,6 +170,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Admin routes with /admin/ prefix and admin middleware
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/kuota-goqris', [\App\Http\Controllers\GoqrisQuotaController::class, 'index'])
+            ->name('goqris.quota');
         Route::get('/klaim-pulsa', [\App\Http\Controllers\ReferralController::class, 'adminIndex'])->name('referral.index');
         Route::patch('/klaim-pulsa/{claim}', [\App\Http\Controllers\ReferralController::class, 'update'])->name('referral.update');
         Route::get('/', function () {

@@ -113,6 +113,12 @@
                                     <button type="submit" id="continue-payment" class="btn btn-primary btn-lg py-3">
                                         Lanjutkan Pembayaran <i class="fe fe-arrow-right ms-2"></i>
                                     </button>
+                                    @if (auth()->user()->email === \App\Http\Controllers\GoqrisTrialController::CHECKOUT_TEST_EMAIL)
+                                        <button type="submit" id="continue-automatic-payment" class="btn btn-outline-primary btn-lg py-3 mt-2"
+                                            formaction="{{ route('checkout.automatic') }}">
+                                            Lanjut Pembayaran Otomatis
+                                        </button>
+                                    @endif
                                 </div>
                             </form>
 
@@ -152,7 +158,9 @@
                 '<span class="text-info"><i class="fe fe-loader"></i> Sedang mengecek kode...</span>';
             this.disabled = true;
             const continueButton = document.getElementById('continue-payment');
+            const automaticButton = document.getElementById('continue-automatic-payment');
             continueButton.disabled = true;
+            if (automaticButton) automaticButton.disabled = true;
 
             // Pastikan route ini sesuai dengan yang kamu buat di web.php
             fetch('{{ route('transaction.checkPromo') }}', {
@@ -207,7 +215,10 @@
                         '<span class="text-danger"><i class="fe fe-alert-triangle"></i> Terjadi kesalahan sistem. Coba lagi nanti.</span>';
                     document.getElementById('btn-apply-promo').disabled = false;
                 })
-                .finally(() => { continueButton.disabled = false; });
+                .finally(() => {
+                    continueButton.disabled = false;
+                    if (automaticButton) automaticButton.disabled = false;
+                });
         });
 
         @if (session('checkout_promo_code'))

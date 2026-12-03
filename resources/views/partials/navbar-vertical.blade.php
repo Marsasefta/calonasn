@@ -105,6 +105,12 @@
           </a>
         </li>
         <li class="nav-item">
+          <a class="nav-link rounded px-3 py-2.5 d-flex align-items-center {{ request()->routeIs('admin.goqris.quota') ? 'active' : '' }}" href="{{ route('admin.goqris.quota') }}">
+            <i class="fe fe-bar-chart-2 me-2.5" aria-hidden="true"></i>
+            <span>Kuota GoQRIS</span>
+          </a>
+        </li>
+        <li class="nav-item">
           <a class="nav-link rounded px-3 py-2.5 d-flex align-items-center {{ request()->routeIs('admin.referral.*') ? 'active' : '' }}" href="{{ route('admin.referral.index') }}">
             <i class="fe fe-gift me-2.5" aria-hidden="true"></i>
             <span>Klaim Bonus Referral</span>

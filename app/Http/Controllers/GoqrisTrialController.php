@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Transaction;
+use App\Models\PromoCode;
+use App\Models\Tryout;
+use App\Jobs\SendGoqrisPaymentEmail;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -11,6 +16,132 @@ use Illuminate\Support\Str;
 
 class GoqrisTrialController extends Controller
 {
+    public const CHECKOUT_TEST_EMAIL = 'fenthalari@gmail.com';
+    private const AUTOMATIC_EXPIRY_MINUTES = 24 * 60;
+
+    public function checkoutPreview(Request $request, string $invoice_number)
+    {
+        if (Str::isUuid($invoice_number)) {
+            abort_unless($request->user()->email === self::CHECKOUT_TEST_EMAIL, 404);
+            $trial = $this->owned($invoice_number);
+            if ($trial->status === 'paid') {
+                return redirect()->route('payment.qris-trial.success', $trial->id);
+            }
+            $details = $trial->checkout_purchase
+                ? json_decode($trial->checkout_purchase, true)
+                : $request->session()->get('goqris_order_details.' . $trial->id, []);
+            $transaction = (object) [
+                'invoice_number' => $trial->id,
+                'total_amount' => $trial->amount,
+                'discount_amount' => $details['discount'] ?? 0,
+            ];
+            $checkoutUrl = route('checkout', $details['tryout_id'] ?? 1);
+
+            return view('user.payment.qris-otomatis', compact('transaction', 'trial', 'checkoutUrl'));
+        }
+
+        $transaction = $this->checkoutReference($request, $invoice_number);
+        $id = $request->session()->get('goqris_checkout.' . $transaction->id);
+        $trial = $id ? $this->owned($id) : null;
+        if ($trial?->status === 'paid') {
+            return redirect()->route('payment.qris-trial.success', $trial->id);
+        }
+
+        return view('user.payment.qris-otomatis', compact('transaction', 'trial'));
+    }
+
+    public function automaticSuccess(string $id)
+    {
+        $trial = $this->owned($id);
+        abort_unless($trial->status === 'paid', 404);
+        $purchase = $trial->checkout_purchase
+            ? Transaction::with('tryout')->where('order_id', $trial->id)->where('user_id', $trial->user_id)->firstOrFail()
+            : null;
+
+        return view('user.payment.qris-otomatis-sukses', compact('trial', 'purchase'));
+    }
+
+    public function startAutomaticCheckout(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user->email === self::CHECKOUT_TEST_EMAIL, 404);
+        $data = $request->validate([
+            'tryout_id' => ['required', 'integer', 'in:1,2,3', 'exists:tryouts,id'],
+            'promo_code_id' => ['nullable', 'integer'],
+            'quoted_total' => ['required', 'integer', 'min:1'],
+        ]);
+        $tryout = Tryout::findOrFail($data['tryout_id']);
+        $promo = isset($data['promo_code_id'])
+            ? PromoCode::whereKey($data['promo_code_id'])->where('status', 'aktif')->first()
+            : null;
+        $discount = (int) ($promo?->discount_amount ?? 0);
+        $session = $request->session();
+        $code = $session->get("checkout.unique_codes.{$user->id}.{$tryout->id}");
+        $price = (int) ($tryout->price ?? 50000);
+        $amount = max(0, $price - $discount) + (int) $code;
+        $checkout = fn () => redirect()->route('checkout', $tryout->id);
+
+        if ((int) $tryout->id === 3 && !$user->transactions()->where('tryout_id', 1)->where('status', 'success')->exists()) {
+            return $checkout()->with('error', 'Paket 3 adalah upgrade untuk pengguna yang sudah memiliki Paket 1.');
+        }
+
+        if ($code === null || $amount !== (int) $data['quoted_total'] || $amount < 1 || $amount > 100000) {
+            return $checkout()->with('checkout_promo_code', $promo?->code)
+                ->with('error', 'Nominal checkout perlu dikonfirmasi ulang sebelum membuat QRIS otomatis.');
+        }
+        if (!config('goqris-trial.key') || !config('goqris-trial.secret') || !config('goqris-trial.project')) {
+            return $checkout()->with('checkout_promo_code', $promo?->code)
+                ->with('error', 'Konfigurasi GoQRIS belum lengkap.');
+        }
+
+        $key = "goqris_automatic_purchase.{$user->id}.{$tryout->id}.{$amount}.{$promo?->id}";
+        $id = $session->get($key);
+        $trial = $id ? $this->owned($id) : null;
+        if (!$trial || ($trial->status !== 'unknown' && $trial->status !== 'paid'
+            && !($trial->status === 'pending' && Carbon::parse($trial->expires_at, 'UTC')->isFuture()))) {
+            $id = $this->openOrder($amount, expiryMinutes: self::AUTOMATIC_EXPIRY_MINUTES, purchase: [
+                'tryout_id' => $tryout->id,
+                'price' => $price,
+                'discount' => $discount,
+                'promo_id' => $promo?->id,
+            ]);
+            $session->put($key, $id);
+        }
+
+        return redirect()->route('payment.qris-trial', $id);
+    }
+
+    public function createCheckoutTrial(Request $request, string $invoice_number)
+    {
+        $transaction = $this->checkoutReference($request, $invoice_number);
+        $key = 'goqris_checkout.' . $transaction->id;
+        $id = $request->session()->get($key);
+        $trial = $id ? $this->owned($id) : null;
+        $redirect = fn () => redirect()->route('payment.qris-trial', $invoice_number);
+
+        if ($trial && ($trial->status === 'unknown' || $trial->status === 'paid'
+            || ($trial->status === 'pending' && Carbon::parse($trial->expires_at, 'UTC')->isFuture()))) {
+            return $redirect();
+        }
+
+        $amount = (int) $transaction->total_amount;
+        abort_unless($amount >= 1 && $amount <= 100000, 422, 'Nominal di luar batas ujicoba GoQRIS.');
+        if (!config('goqris-trial.key') || !config('goqris-trial.secret') || !config('goqris-trial.project')) {
+            return $redirect()->with('goqris_error', 'Konfigurasi GoQRIS belum lengkap.');
+        }
+        $id = $this->openOrder($amount, expiryMinutes: self::AUTOMATIC_EXPIRY_MINUTES);
+        $request->session()->put($key, $id);
+
+        return $redirect();
+    }
+
+    private function checkoutReference(Request $request, string $invoiceNumber): Transaction
+    {
+        return Transaction::where('invoice_number', $invoiceNumber)
+            ->where('user_id', $request->user()->id)
+            ->firstOrFail();
+    }
+
     public function show(Request $request)
     {
         $trial = $request->filled('invoice') ? $this->owned($request->string('invoice')->toString()) : null;
@@ -21,7 +152,13 @@ class GoqrisTrialController extends Controller
     public function create(Request $request)
     {
         $validated = $request->validate(['amount' => ['required', 'integer', 'min:1', 'max:100000']]);
-        $amount = (int) $validated['amount'];
+        $id = $this->openOrder((int) $validated['amount'], $httpStatus);
+
+        return redirect()->route('goqris-trial.show', ['invoice' => $id])->with('goqris_http', $httpStatus);
+    }
+
+    private function openOrder(int $amount, ?int &$httpStatus = null, ?int $expiryMinutes = 5, ?array $purchase = null): string
+    {
         $config = config('goqris-trial');
         abort_unless($config['key'] && $config['secret'] && $config['project'], 503,
             'Konfigurasi GoQRIS belum lengkap.');
@@ -31,15 +168,21 @@ class GoqrisTrialController extends Controller
         DB::table('goqris_trials')->insert([
             'id' => $id, 'user_id' => auth()->id(), 'project' => $config['project'],
             'amount' => $amount, 'status' => 'unknown',
+            'checkout_purchase' => $purchase === null ? null : json_encode($purchase, JSON_THROW_ON_ERROR),
         ]);
 
+        $payload = [
+            'apikey' => $config['key'], 'nama_project' => $config['project'],
+            'ref_id' => $id, 'amount' => $amount,
+        ];
+        if ($expiryMinutes !== null) {
+            $payload['expired'] = $expiryMinutes;
+        }
+
         try {
-            $response = Http::acceptJson()->timeout(10)->post('https://api.goqris.web.id/order', [
-                'apikey' => $config['key'], 'nama_project' => $config['project'],
-                'ref_id' => $id, 'amount' => $amount, 'expired' => 5,
-            ]);
+            $response = Http::acceptJson()->timeout(10)->post('https://api.goqris.web.id/order', $payload);
         } catch (ConnectionException) {
-            return redirect()->route('goqris-trial.show', ['invoice' => $id]);
+            return $id;
         }
 
         $data = $response->json('data');
@@ -57,10 +200,21 @@ class GoqrisTrialController extends Controller
             ]);
         } elseif ($response->clientError() && !in_array($response->status(), [408, 409], true)) {
             $row->update(['status' => 'rejected']);
+            $message = $response->json('message')
+                ?? $response->json('error.message')
+                ?? $response->json('error')
+                ?? $response->json('data.message');
+            if (is_string($message) && trim($message) !== '') {
+                $message = str_replace([$config['key'], $config['secret']], '[disembunyikan]', $message);
+                session()->put('goqris_order_error.' . $id, Str::limit(trim(strip_tags($message)), 400));
+            }
+            session()->put('goqris_order_http.' . $id, $response->status());
+            logger()->warning('GoQRIS order rejected', ['ref_id' => $id, 'http_status' => $response->status()]);
         }
 
-        return redirect()->route('goqris-trial.show', ['invoice' => $id])
-            ->with('goqris_http', $response->status());
+        $httpStatus = $response->status();
+
+        return $id;
     }
 
     public function status(string $id)
@@ -109,8 +263,30 @@ class GoqrisTrialController extends Controller
                 && ($data['total_amount'] ?? null) === (int) $trial->total, 422);
 
             if ($trial->status === 'pending') {
+                if ($trial->checkout_purchase) {
+                    $purchase = json_decode($trial->checkout_purchase, true, 512, JSON_THROW_ON_ERROR);
+                    $transaction = Transaction::create([
+                        'user_id' => $trial->user_id,
+                        'tryout_id' => $purchase['tryout_id'],
+                        'order_id' => $trial->id,
+                        'invoice_number' => $trial->id,
+                        'amount' => $purchase['price'],
+                        'promo_code_id' => PromoCode::whereKey($purchase['promo_id'])->value('id'),
+                        'discount_amount' => $purchase['discount'],
+                        'unique_code' => (int) $trial->total - max(0, $purchase['price'] - $purchase['discount']),
+                        'total_amount' => $trial->total,
+                        'status' => 'success',
+                        'payment_method' => 'goqris',
+                        'verified_by' => 'goqris',
+                        'verified_at' => now(),
+                    ]);
+                    $dispatcher = app(Dispatcher::class);
+                    $dispatcher->dispatch((new SendGoqrisPaymentEmail($transaction->id, false))->onConnection('goqris-mail'));
+                    $dispatcher->dispatch((new SendGoqrisPaymentEmail($transaction->id, true))->onConnection('goqris-mail'));
+                }
                 $row->update(['status' => 'paid']);
             }
+
         });
 
         return response()->noContent();

@@ -32,14 +32,20 @@ class AdminPaymentNotification extends Notification
         $userEmail = $this->transaction->user->email ?? '-';
         $tryoutTitle = $this->transaction->tryout->title ?? 'Paket Tryout';
         $nominal = number_format((int) $this->transaction->total_amount, 0, ',', '.');
-        $isAutoApproved = in_array($this->transaction->verified_by, ['ai', 'gopay_notif'], true) && $this->transaction->status === 'success';
-        $autoLabel = $this->transaction->verified_by === 'gopay_notif' ? 'Notif GoPay Merchant' : 'AI';
+        $isAutoApproved = in_array($this->transaction->verified_by, ['ai', 'gopay_notif', 'goqris'], true) && $this->transaction->status === 'success';
+        $autoLabel = match ($this->transaction->verified_by) {
+            'gopay_notif' => 'Notif GoPay Merchant',
+            'goqris' => 'GoQRIS',
+            default => 'AI',
+        };
 
         if ($isAutoApproved) {
             $mail = (new MailMessage)
                 ->subject("[Auto-ACC {$autoLabel}] Pembayaran Lunas: Invoice #" . $this->transaction->invoice_number)
                 ->greeting('Halo Admin CalonASN.id,')
-                ->line("Peserta **{$userName}** ({$userEmail}) telah melakukan pembayaran dan **sudah dikonfirmasi otomatis (Auto-ACC) oleh {$autoLabel}** sehingga status akunnya kini sudah **Premium**.")
+                ->line($this->transaction->verified_by === 'goqris'
+                    ? "Pembayaran peserta **{$userName}** ({$userEmail}) telah diverifikasi otomatis oleh GoQRIS. Paket **{$tryoutTitle}** sudah aktif."
+                    : "Peserta **{$userName}** ({$userEmail}) telah melakukan pembayaran dan **sudah dikonfirmasi otomatis (Auto-ACC) oleh {$autoLabel}** sehingga status akunnya kini sudah **Premium**.")
                 ->line('Detail transaksi:')
                 ->line('• No. Invoice: ' . $this->transaction->invoice_number)
                 ->line('• Paket: ' . $tryoutTitle)

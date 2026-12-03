@@ -29,6 +29,17 @@ class PaymentSuccessNotification extends Notification
         // Sesuaikan route('dashboard') dengan nama route halaman utama member kamu
         $urlMulaiUjian = route('dashboard'); 
 
+        if ($this->transaction->verified_by === 'goqris') {
+            return (new MailMessage)
+                ->subject('Pembayaran QRIS Berhasil — CalonASN.id')
+                ->greeting('Halo, ' . $notifiable->name . '!')
+                ->line('Pembayaran invoice ' . $this->transaction->invoice_number . ' sudah diverifikasi oleh GoQRIS.')
+                ->line('Paket aktif: ' . ($this->transaction->tryout?->title ?? 'Paket Tryout Premium'))
+                ->line('Total pembayaran: Rp ' . number_format((int) $this->transaction->total_amount, 0, ',', '.'))
+                ->action('Buka Dashboard', $urlMulaiUjian)
+                ->salutation('Salam hangat, Tim CalonASN.id');
+        }
+
         return (new MailMessage)
                     ->subject('Hore! Akses Tryout Premium Sudah Aktif 🎉')
                     ->greeting('Halo, ' . $notifiable->name . '!')
