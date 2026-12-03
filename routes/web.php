@@ -299,12 +299,13 @@ Route::middleware(['auth', 'admin'])->prefix('uji-qris-api')->group(function () 
     $controller = \App\Http\Controllers\GoqrisTrialController::class;
     Route::get('/', [$controller, 'show'])->name('goqris-trial.show');
     Route::post('/', [$controller, 'create'])->middleware('throttle:3,1')->name('goqris-trial.create');
-    Route::get('/{id}/status', [$controller, 'status'])->name('goqris-trial.status');
+});
+
+Route::middleware('auth')->group(function () {
+    $controller = \App\Http\Controllers\GoqrisTrialController::class;
+    Route::get('/uji-qris-api/{id}/status', [$controller, 'status'])->name('goqris-trial.status');
+    Route::get('/payment/qris-uji/{id}', [$controller, 'invoice'])->name('goqris-trial.invoice');
 });
 
 Route::post('/uji-qris-api/callback', [\App\Http\Controllers\GoqrisTrialController::class, 'callback'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
-
-Route::post('/api/webhook/gopay-merchant', [\App\Http\Controllers\GopayWebhookController::class, 'handle'])
-    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class])
-    ->name('webhook.gopay-merchant');

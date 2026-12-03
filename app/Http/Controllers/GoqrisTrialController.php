@@ -69,6 +69,11 @@ class GoqrisTrialController extends Controller
             ->header('Cache-Control', 'no-store');
     }
 
+    public function invoice(string $id)
+    {
+        return view('goqris-trial', ['trial' => $this->owned($id)]);
+    }
+
     public function callback(Request $request)
     {
         $body = $request->getContent();

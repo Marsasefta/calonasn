@@ -51,8 +51,4 @@ return [
         'fallback_model' => env('OPENAI_FALLBACK_MODEL', 'gpt-4o'),
     ],
 
-    'gopay_webhook' => [
-        'secret' => env('GOPAY_WEBHOOK_SECRET'),
-    ],
-
 ];

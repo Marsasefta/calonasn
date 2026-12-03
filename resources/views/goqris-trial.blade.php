@@ -88,7 +88,9 @@
                 </script>
             @endif
         @endif
-        <a href="{{ route('goqris-trial.show') }}">Kembali ke halaman uji</a>
+        @if (auth()->user()->isAdmin())
+            <a href="{{ route('goqris-trial.show') }}">Kembali ke halaman uji</a>
+        @endif
     @endif
 </main>
 </body>

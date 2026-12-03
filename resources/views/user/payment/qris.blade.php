@@ -445,7 +445,7 @@
                 });
             }
 
-            // Auto-polling status pembayaran (jika GoPay Merchant webhook sudah ACC otomatis)
+            // Periksa status pembayaran yang tersimpan di CalonASN.
             setInterval(function() {
                 fetch(@json(route('payment.check.status', ['invoice' => $transaction->invoice_number])), {
                     headers: { 'Accept': 'application/json' }
