@@ -51,12 +51,15 @@
                             <h3 class="mb-0">Rincian Pembayaran</h3>
                         </div>
                         <div class="card-body py-4">
+                            @if (session('error'))
+                                <div class="alert alert-warning" role="alert">{{ session('error') }}</div>
+                            @endif
 
                             <div class="mb-4 p-3 bg-light rounded border">
                                 <label class="form-label fw-bold">Punya Kode Promo?</label>
                                 <div class="input-group">
                                     <input type="text" id="promo_code_input" class="form-control text-uppercase"
-                                        placeholder="Masukkan kode promo...">
+                                        placeholder="Masukkan kode promo..." value="{{ session('checkout_promo_code') }}">
                                     <button class="btn btn-dark" type="button" id="btn-apply-promo">Terapkan</button>
                                 </div>
                                 <small id="promo-message" class="d-block mt-2 fw-bold"></small>
@@ -74,12 +77,17 @@
                                     <span class="fw-bold" id="discount-amount">- Rp 0</span>
                                 </div>
 
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Kode Unik:</span>
+                                    <span class="fw-bold">+ Rp {{ number_format($uniqueCode, 0, ',', '.') }}</span>
+                                </div>
+
                                 <hr>
 
                                 <div class="d-flex justify-content-between fs-4">
                                     <span class="fw-bold">Total Bayar:</span>
                                     <span class="fw-bold text-primary" id="total-price">
-                                        Rp {{ number_format($originalPrice, 0, ',', '.') }}
+                                        Rp {{ number_format($originalPrice + $uniqueCode, 0, ',', '.') }}
                                     </span>
                                 </div>
                             </div>
@@ -99,9 +107,10 @@
                                 <input type="hidden" name="tryout_id" value="{{ $tryout->id ?? 1 }}">
 
                                 <input type="hidden" name="promo_code_id" id="hidden_promo_id" value="">
+                                <input type="hidden" name="quoted_total" id="quoted-total" value="{{ $originalPrice + $uniqueCode }}">
 
                                 <div class="d-grid mt-4">
-                                    <button type="submit" class="btn btn-primary btn-lg py-3">
+                                    <button type="submit" id="continue-payment" class="btn btn-primary btn-lg py-3">
                                         Lanjutkan Pembayaran <i class="fe fe-arrow-right ms-2"></i>
                                     </button>
                                 </div>
@@ -142,6 +151,8 @@
             messageEl.innerHTML =
                 '<span class="text-info"><i class="fe fe-loader"></i> Sedang mengecek kode...</span>';
             this.disabled = true;
+            const continueButton = document.getElementById('continue-payment');
+            continueButton.disabled = true;
 
             // Pastikan route ini sesuai dengan yang kamu buat di web.php
             fetch('{{ route('transaction.checkPromo') }}', {
@@ -172,10 +183,8 @@
                         document.getElementById('discount-amount').innerText = '- Rp ' + discountBulat
                             .toLocaleString('id-ID');
 
-                        let total = originalPrice - discountBulat;
-
-
-                        if (total < 0) total = 0;
+                        const total = Math.max(0, originalPrice - discountBulat) + @json((int) $uniqueCode);
+                        document.getElementById('quoted-total').value = total;
                         document.getElementById('total-price').innerText = 'Rp ' + total.toLocaleString(
                             'id-ID');
 
@@ -197,8 +206,13 @@
                     messageEl.innerHTML =
                         '<span class="text-danger"><i class="fe fe-alert-triangle"></i> Terjadi kesalahan sistem. Coba lagi nanti.</span>';
                     document.getElementById('btn-apply-promo').disabled = false;
-                });
+                })
+                .finally(() => { continueButton.disabled = false; });
         });
+
+        @if (session('checkout_promo_code'))
+            document.getElementById('btn-apply-promo').click();
+        @endif
 
         if (typeof fbq === 'function') {
             fbq('track', 'InitiateCheckout', {

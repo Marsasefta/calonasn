@@ -199,6 +199,11 @@
                                     </div>
                                 @endif
 
+                                <p class="text-muted small mt-2 mb-0">
+                                    Harga paket Rp {{ number_format($transaction->amount, 0, ',', '.') }}
+                                    · Kode unik +Rp {{ number_format($transaction->unique_code ?? 0, 0, ',', '.') }}
+                                </p>
+
                                 <p class="text-muted small mt-3 mb-0">No. Invoice: <strong
                                         class="text-dark">{{ $transaction->invoice_number }}</strong></p>
                             </div>

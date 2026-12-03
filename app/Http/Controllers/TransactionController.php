@@ -13,6 +13,7 @@ use App\Models\Transaction;
 use App\Models\Tryout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
@@ -50,110 +51,123 @@ class TransactionController extends Controller
 
         \App\Services\ConversionFunnel::record('checkout_opened', Auth::id());
 
-        return view('user.payment.checkout', compact('tryout', 'promo24h'));
+        $pendingTx = $this->openCheckoutInvoices(Auth::id(), $tryout->id)->first();
+        if ($pendingTx && ($pendingTx->payment_proof || $pendingTx->status === 'verifying')) {
+            return redirect()->route('payment.qris', $pendingTx->invoice_number);
+        }
+
+        $quoteKey = $this->checkoutCodeKey(Auth::id(), $tryout->id);
+        $uniqueCode = $request->session()->get($quoteKey) ?? $pendingTx?->unique_code ?? random_int(1, 199);
+        $request->session()->put($quoteKey, $uniqueCode);
+
+        return view('user.payment.checkout', compact('tryout', 'promo24h', 'uniqueCode'));
     }
 
-    // Memproses klik "Beli" dan buat tagihan PENDING
+    private function openCheckoutInvoices(int $userId, int $tryoutId)
+    {
+        return Transaction::where('user_id', $userId)->where('tryout_id', $tryoutId)
+            ->whereIn('status', ['pending', 'verifying'])
+            ->where(fn ($query) => $query->where('status', 'verifying')
+                ->orWhereNotNull('payment_proof')->orWhereNull('expired_at')->orWhere('expired_at', '>=', now()))
+            ->latest('id');
+    }
+
+    private function checkoutCodeKey(int $userId, int $tryoutId): string
+    {
+        return "checkout.unique_codes.$userId.$tryoutId";
+    }
+
     public function process(Request $request)
     {
+        $data = $request->validate([
+            'tryout_id' => ['required', 'integer', 'exists:tryouts,id'],
+            'promo_code_id' => ['nullable', 'integer'],
+            'quoted_total' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        try {
+            return Cache::lock('checkout.qris-invoice', 15)->block(5, fn () =>
+                DB::transaction(fn () => $this->saveCheckoutInvoice($request, $data))
+            );
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+            return redirect()->route('checkout', $data['tryout_id'])
+                ->with('error', 'Tagihan sedang diproses. Coba lagi sebentar.');
+        }
+    }
+
+    private function saveCheckoutInvoice(Request $request, array $data)
+    {
         $userId = Auth::id();
-        $data = $request->validate(['tryout_id' => ['required', 'integer', 'exists:tryouts,id']]);
         $tryout = Tryout::findOrFail($data['tryout_id']);
         $tryoutId = $tryout->id;
         $amount = (int) ($tryout->price ?? 50000);
 
-        // --- 1. AMBIL LOGIKA PROMO CODE TERLEBIH DAHULU ---
-        $discountAmount = 0;
-        $promoCodeId = null;
-
-        if ($request->filled('promo_code_id')) {
-            $promo = \App\Models\PromoCode::where('id', $request->promo_code_id)
-                                          ->where('status', 'aktif')
-                                          ->first();
-                                          
-            if ($promo) {
-                $discountAmount = $promo->discount_amount;
-                $promoCodeId = $promo->id;
-            }
-        }
-
-        // Hapus tagihan pending yang sudah kedaluwarsa (belum bayar dan lebih dari 1 jam)
         Transaction::deleteExpiredPendingPaymentsForUser($userId);
-
-        // --- 2. CEK APAKAH ADA TAGIHAN PENDING ---
-        $pendingTx = Transaction::where('user_id', $userId)
-                        ->where('tryout_id', $tryoutId)
-                        ->whereIn('status', ['pending', 'verifying'])
-                        ->first();
-
-        // JIKA ADA TAGIHAN PENDING: Update nilainya
-        if ($pendingTx) {
-            // Gunakan kode unik yang sudah ada di transaksi itu
-            $uniqueCode = $pendingTx->unique_code ?? rand(1, 199);
-            
-            // Hitung total bayar yang baru
-            $hargaSetelahDiskon = max(0, $amount - $discountAmount);
-            $totalAmount = $hargaSetelahDiskon + $uniqueCode;
-
-            // Update data transaksi lama di database
-            $pendingTx->update([
-                'amount' => $amount,
-                'promo_code_id'   => $promoCodeId,
-                'discount_amount' => $discountAmount,
-                'total_amount'    => $totalAmount,
-                'invoice_number'  => $pendingTx->invoice_number ?? 'INV-' . date('Ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(5)),
-                'payment_method'  => 'qris',
-            ]);
-
-            // --- PERBAIKAN BUG PESAN REDIRECT ---
-            // Jika user benar-benar pakai promo, kasih pesan sukses warna hijau
-            if ($promoCodeId) {
-                return redirect()->route('payment.qris', $pendingTx->invoice_number)
-                    ->with('success', 'Tagihan Anda berhasil diperbarui menggunakan kode promo.');
-            } 
-            // Jika tidak pakai promo, kasih pesan info biasa warna biru
-            else {
-                return redirect()->route('payment.qris', $pendingTx->invoice_number)
-                    ->with('info', 'Silakan selesaikan pembayaran Anda.');
-            }
+        $pendingTx = $this->openCheckoutInvoices($userId, $tryoutId)->lockForUpdate()->first();
+        if ($pendingTx && ($pendingTx->payment_proof || $pendingTx->status === 'verifying')) {
+            return redirect()->route('payment.qris', $pendingTx->invoice_number);
         }
 
-        // --- 3. JIKA TIDAK ADA TAGIHAN PENDING (BUAT TRANSAKSI FRESH BARU) ---
-        $invoiceNumber = 'INV-' . date('Ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(5));
-        $hargaSetelahDiskon = max(0, $amount - $discountAmount);
-        $uniqueCode = rand(1, 199);
-        for ($attempt = 0; $attempt < 20; $attempt++) {
-            $candidateTotal = $hargaSetelahDiskon + $uniqueCode;
-            $existsActive = Transaction::where('status', 'pending')
-                ->where('total_amount', $candidateTotal)
-                ->where(function ($q) {
-                    $q->whereNull('expired_at')->orWhere('expired_at', '>', now());
-                })
-                ->exists();
-            if (!$existsActive) {
-                break;
-            }
-            $uniqueCode = rand(1, 499);
-        }
-        $totalAmount = $hargaSetelahDiskon + $uniqueCode;
-        $expiredAt = now()->addHour(); 
+        $promo = isset($data['promo_code_id'])
+            ? PromoCode::whereKey($data['promo_code_id'])->where('status', 'aktif')->first()
+            : null;
+        $discount = (int) ($promo?->discount_amount ?? 0);
+        $net = max(0, $amount - $discount);
 
-        $transaction = Transaction::create([
-            'user_id'        => $userId,
-            'tryout_id'      => $tryoutId,
-            'order_id'       => $invoiceNumber,
+        $quoteKey = $this->checkoutCodeKey($userId, $tryoutId);
+        $quotedCode = $request->session()->get($quoteKey);
+        $uniqueCode = $quotedCode ?? $pendingTx?->unique_code ?? random_int(1, 199);
+        $otherTotals = Transaction::whereIn('status', ['pending', 'verifying'])
+            ->where(fn ($query) => $query->where('status', 'verifying')
+                ->orWhereNotNull('payment_proof')->orWhereNull('expired_at')->orWhere('expired_at', '>=', now()))
+            ->when($pendingTx, fn ($query) => $query->whereKeyNot($pendingTx->id))
+            ->whereBetween('total_amount', [$net + 1, $net + 499])
+            ->pluck('total_amount')->map(fn ($total) => (int) $total)->all();
+
+        if (in_array($net + $uniqueCode, $otherTotals, true)) {
+            $available = array_diff(range($net + 1, $net + 499), $otherTotals);
+            if (!$available) {
+                return redirect()->route('checkout', $tryoutId)
+                    ->with('error', 'Nominal pembayaran sedang penuh. Coba lagi sebentar.');
+            }
+            $uniqueCode = $available[array_rand($available)] - $net;
+        }
+
+        $total = $net + $uniqueCode;
+        if (isset($data['quoted_total']) && ($quotedCode === null || $total !== (int) $data['quoted_total'])) {
+            $request->session()->put($quoteKey, $uniqueCode);
+
+            return redirect()->route('checkout', $tryoutId)
+                ->with('checkout_promo_code', $promo?->code)
+                ->with('error', 'Total pembayaran berubah. Periksa rincian terbaru sebelum melanjutkan.');
+        }
+
+        $invoiceNumber = $pendingTx?->invoice_number ?? 'INV-' . date('Ymd') . '-' . strtoupper(str()->random(5));
+        $invoice = [
             'invoice_number' => $invoiceNumber,
-            'promo_code_id'  => $promoCodeId,       
-            'amount'         => $amount,            
-            'discount_amount'=> $discountAmount,    
-            'unique_code'    => $uniqueCode,        
-            'total_amount'   => $totalAmount,       
+            'amount' => $amount,
+            'promo_code_id' => $promo?->id,
+            'discount_amount' => $discount,
+            'unique_code' => $uniqueCode,
+            'total_amount' => $total,
             'payment_method' => 'qris',
-            'status'         => 'pending',
-            'expired_at'     => $expiredAt,
-        ]);
+        ];
 
-        return redirect()->route('payment.qris', $transaction->invoice_number);
+        if ($pendingTx) {
+            $pendingTx->update($invoice);
+        } else {
+            Transaction::create($invoice + [
+                'user_id' => $userId,
+                'tryout_id' => $tryoutId,
+                'order_id' => $invoiceNumber,
+                'status' => 'pending',
+                'expired_at' => now()->addHour(),
+            ]);
+        }
+
+        $request->session()->put($quoteKey, $uniqueCode);
+
+        return redirect()->route('payment.qris', $invoiceNumber);
     }
 
     // Menampilkan Halaman QRIS & Form Upload

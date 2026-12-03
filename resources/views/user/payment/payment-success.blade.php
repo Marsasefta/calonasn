@@ -50,10 +50,17 @@
                                         {{ number_format($transaction->amount ?? 0, 0, ',', '.') }}</span>
                                 </div>
 
+                                @if ($transaction->discount_amount > 0)
+                                    <div class="d-flex justify-content-between mb-2 text-success">
+                                        <span>Potongan Promo:</span>
+                                        <span class="fw-medium">- Rp {{ number_format($transaction->discount_amount, 0, ',', '.') }}</span>
+                                    </div>
+                                @endif
+
                                 <div class="d-flex justify-content-between mb-2">
                                     <span class="text-muted">Kode Unik:</span>
                                     <span class="fw-medium text-warning">+ Rp
-                                        {{ $transaction->unique_code ?? 0 }}</span>
+                                        {{ number_format($transaction->unique_code ?? 0, 0, ',', '.') }}</span>
                                 </div>
 
                                 <hr class="my-2 border-secondary border-opacity-25">
