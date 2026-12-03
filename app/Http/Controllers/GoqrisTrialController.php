@@ -6,7 +6,6 @@ use App\Models\Transaction;
 use App\Models\PromoCode;
 use App\Models\Tryout;
 use App\Jobs\SendGoqrisPaymentEmail;
-use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -307,7 +306,7 @@ class GoqrisTrialController extends Controller
             && data_get($event, 'data.payment_status') === 'paid'
             && data_get($event, 'data.currency') === 'IDR', 400);
 
-        DB::transaction(function () use ($event, $id) {
+        $transactionId = DB::transaction(function () use ($event, $id) {
             $row = DB::table('goqris_trials')->where('id', $id);
             $trial = $row->lockForUpdate()->first();
             abort_unless($trial, 404);
@@ -320,6 +319,7 @@ class GoqrisTrialController extends Controller
                 && ($data['amount'] ?? null) === (int) $trial->amount
                 && ($data['total_amount'] ?? null) === (int) $trial->total, 422);
 
+            $transactionId = null;
             if ($trial->status === 'pending') {
                 if ($trial->checkout_purchase) {
                     $purchase = json_decode($trial->checkout_purchase, true, 512, JSON_THROW_ON_ERROR);
@@ -338,14 +338,25 @@ class GoqrisTrialController extends Controller
                         'verified_by' => 'goqris',
                         'verified_at' => now(),
                     ]);
-                    $dispatcher = app(Dispatcher::class);
-                    $dispatcher->dispatch((new SendGoqrisPaymentEmail($transaction->id, false))->onConnection('goqris-mail'));
-                    $dispatcher->dispatch((new SendGoqrisPaymentEmail($transaction->id, true))->onConnection('goqris-mail'));
+                    $transactionId = $transaction->id;
                 }
                 $row->update(['status' => 'paid']);
             }
 
+            return $transactionId;
         });
+
+        if ($transactionId !== null) {
+            dispatch(static function () use ($transactionId) {
+                foreach ([false, true] as $forAdmin) {
+                    try {
+                        (new SendGoqrisPaymentEmail($transactionId, $forAdmin))->handle();
+                    } catch (\Throwable $exception) {
+                        report($exception);
+                    }
+                }
+            })->afterResponse();
+        }
 
         return response()->noContent();
     }
