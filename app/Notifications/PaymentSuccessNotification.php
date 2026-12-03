@@ -33,7 +33,7 @@ class PaymentSuccessNotification extends Notification
             return (new MailMessage)
                 ->subject('Pembayaran QRIS Berhasil — CalonASN.id')
                 ->greeting('Halo, ' . $notifiable->name . '!')
-                ->line('Pembayaran invoice ' . $this->transaction->invoice_number . ' sudah diverifikasi oleh GoQRIS.')
+                ->line('Pembayaran Anda untuk invoice ' . $this->transaction->invoice_number . ' telah dikonfirmasi.')
                 ->line('Paket aktif: ' . ($this->transaction->tryout?->title ?? 'Paket Tryout Premium'))
                 ->line('Total pembayaran: Rp ' . number_format((int) $this->transaction->total_amount, 0, ',', '.'))
                 ->action('Buka Dashboard', $urlMulaiUjian)

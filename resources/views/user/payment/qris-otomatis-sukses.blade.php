@@ -15,9 +15,9 @@
                     <i class="fe fe-check-circle text-success display-3" aria-hidden="true"></i>
                     <h1 class="h2 mt-3">Pembayaran Berhasil</h1>
                     @if ($purchase)
-                        <p class="text-muted">Pembayaran sudah diverifikasi oleh GoQRIS. <strong>{{ $purchase->tryout?->title ?? 'Paket Premium' }}</strong> sudah aktif.</p>
+                        <p class="text-muted">Pembayaran Anda telah dikonfirmasi. <strong>{{ $purchase->tryout?->title ?? 'Paket Premium' }}</strong> kini aktif dan bisa diakses dari dashboard.</p>
                     @else
-                        <p class="text-muted">Pembayaran ujicoba ini sudah diverifikasi oleh GoQRIS.</p>
+                        <p class="text-muted">Pembayaran uji coba telah dikonfirmasi.</p>
                     @endif
                     <p class="h3 text-success mb-4">Rp {{ number_format($trial->total, 0, ',', '.') }}</p>
                     <a href="{{ route('dashboard') }}" class="btn btn-outline-primary">Kembali ke Dashboard</a>

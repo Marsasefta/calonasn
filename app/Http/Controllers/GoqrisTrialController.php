@@ -16,13 +16,11 @@ use Illuminate\Support\Str;
 
 class GoqrisTrialController extends Controller
 {
-    public const CHECKOUT_TEST_EMAIL = 'fenthalari@gmail.com';
     private const AUTOMATIC_EXPIRY_MINUTES = 24 * 60;
 
     public function checkoutPreview(Request $request, string $invoice_number)
     {
         if (Str::isUuid($invoice_number)) {
-            abort_unless($request->user()->email === self::CHECKOUT_TEST_EMAIL, 404);
             $trial = $this->owned($invoice_number);
             if ($trial->status === 'paid') {
                 return redirect()->route('payment.qris-trial.success', $trial->id);
@@ -61,10 +59,67 @@ class GoqrisTrialController extends Controller
         return view('user.payment.qris-otomatis-sukses', compact('trial', 'purchase'));
     }
 
+    public function switchToManual(Request $request, string $id, TransactionController $manual)
+    {
+        $trial = $this->owned($id);
+        abort_unless($trial->status === 'rejected' && $trial->checkout_purchase, 404);
+        $purchase = json_decode($trial->checkout_purchase, true, 512, JSON_THROW_ON_ERROR);
+        $key = $this->automaticCheckoutKey($trial->user_id, $purchase['tryout_id'], $trial->amount, $purchase['promo_id']);
+        $latestId = $request->session()->get($key);
+        if ($latestId && $latestId !== $id && $this->owned($latestId)->status !== 'rejected') {
+            return redirect()->route('payment.qris-trial', $latestId);
+        }
+
+        $request->merge([
+            'tryout_id' => $purchase['tryout_id'],
+            'promo_code_id' => $purchase['promo_id'],
+            'quoted_total' => (int) $trial->amount,
+        ]);
+
+        return $manual->process($request);
+    }
+
+    private function automaticCheckoutKey(int $userId, int $tryoutId, int $amount, ?int $promoId): string
+    {
+        return "goqris_automatic_purchase.$userId.$tryoutId.$amount.$promoId";
+    }
+
+    public function renewAutomaticCheckout(Request $request, string $id)
+    {
+        $trial = $this->owned($id);
+        if (!$this->hasExpired($trial) || !$trial->checkout_purchase) {
+            return redirect()->route('payment.qris-trial', $trial->id);
+        }
+
+        return $this->refreshExpiredQuote($request, $trial);
+    }
+
+    private function hasExpired(object $trial): bool
+    {
+        return $trial->status === 'pending' && $trial->expires_at !== null
+            && Carbon::parse($trial->expires_at, 'UTC')->lessThanOrEqualTo(now());
+    }
+
+    private function refreshExpiredQuote(Request $request, object $trial)
+    {
+        $purchase = json_decode($trial->checkout_purchase, true, 512, JSON_THROW_ON_ERROR);
+        $tryoutId = (int) $purchase['tryout_id'];
+        $oldCode = (int) $trial->amount - max(0, (int) $purchase['price'] - (int) $purchase['discount']);
+        $quoteKey = "checkout.unique_codes.{$trial->user_id}.$tryoutId";
+        $currentCode = $request->session()->get($quoteKey);
+        if ($currentCode === null || (int) $currentCode === $oldCode) {
+            $codes = array_diff(range(1, 199), [$oldCode]);
+            $request->session()->put($quoteKey, $codes[array_rand($codes)]);
+        }
+
+        return redirect()->route('checkout', $tryoutId)
+            ->with('checkout_promo_code', PromoCode::whereKey($purchase['promo_id'])->where('status', 'aktif')->value('code'))
+            ->with('checkout_notice', 'Tagihan sebelumnya kedaluwarsa. Periksa nominal terbaru sebelum melanjutkan.');
+    }
+
     public function startAutomaticCheckout(Request $request)
     {
         $user = $request->user();
-        abort_unless($user->email === self::CHECKOUT_TEST_EMAIL, 404);
         $data = $request->validate([
             'tryout_id' => ['required', 'integer', 'in:1,2,3', 'exists:tryouts,id'],
             'promo_code_id' => ['nullable', 'integer'],
@@ -94,9 +149,12 @@ class GoqrisTrialController extends Controller
                 ->with('error', 'Konfigurasi GoQRIS belum lengkap.');
         }
 
-        $key = "goqris_automatic_purchase.{$user->id}.{$tryout->id}.{$amount}.{$promo?->id}";
+        $key = $this->automaticCheckoutKey($user->id, $tryout->id, $amount, $promo?->id);
         $id = $session->get($key);
         $trial = $id ? $this->owned($id) : null;
+        if ($trial && $trial->checkout_purchase && $this->hasExpired($trial)) {
+            return $this->refreshExpiredQuote($request, $trial);
+        }
         if (!$trial || ($trial->status !== 'unknown' && $trial->status !== 'paid'
             && !($trial->status === 'pending' && Carbon::parse($trial->expires_at, 'UTC')->isFuture()))) {
             $id = $this->openOrder($amount, expiryMinutes: self::AUTOMATIC_EXPIRY_MINUTES, purchase: [

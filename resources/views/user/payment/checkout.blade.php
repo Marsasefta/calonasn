@@ -54,6 +54,9 @@
                             @if (session('error'))
                                 <div class="alert alert-warning" role="alert">{{ session('error') }}</div>
                             @endif
+                            @if (session('checkout_notice'))
+                                <div class="alert alert-info" role="status">{{ session('checkout_notice') }}</div>
+                            @endif
 
                             <div class="mb-4 p-3 bg-light rounded border">
                                 <label class="form-label fw-bold">Punya Kode Promo?</label>
@@ -102,7 +105,7 @@
                                 </div>
                             </div> -->
 
-                            <form action="{{ route('checkout.process') }}" method="POST">
+                            <form action="{{ route('checkout.automatic') }}" method="POST">
                                 @csrf
                                 <input type="hidden" name="tryout_id" value="{{ $tryout->id ?? 1 }}">
 
@@ -113,12 +116,6 @@
                                     <button type="submit" id="continue-payment" class="btn btn-primary btn-lg py-3">
                                         Lanjutkan Pembayaran <i class="fe fe-arrow-right ms-2"></i>
                                     </button>
-                                    @if (auth()->user()->email === \App\Http\Controllers\GoqrisTrialController::CHECKOUT_TEST_EMAIL)
-                                        <button type="submit" id="continue-automatic-payment" class="btn btn-outline-primary btn-lg py-3 mt-2"
-                                            formaction="{{ route('checkout.automatic') }}">
-                                            Lanjut Pembayaran Otomatis
-                                        </button>
-                                    @endif
                                 </div>
                             </form>
 
@@ -158,9 +155,7 @@
                 '<span class="text-info"><i class="fe fe-loader"></i> Sedang mengecek kode...</span>';
             this.disabled = true;
             const continueButton = document.getElementById('continue-payment');
-            const automaticButton = document.getElementById('continue-automatic-payment');
             continueButton.disabled = true;
-            if (automaticButton) automaticButton.disabled = true;
 
             // Pastikan route ini sesuai dengan yang kamu buat di web.php
             fetch('{{ route('transaction.checkPromo') }}', {
@@ -217,7 +212,6 @@
                 })
                 .finally(() => {
                     continueButton.disabled = false;
-                    if (automaticButton) automaticButton.disabled = false;
                 });
         });
 

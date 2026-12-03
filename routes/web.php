@@ -102,6 +102,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/payment/qris-otomatis/{invoice_number}', [\App\Http\Controllers\GoqrisTrialController::class, 'checkoutPreview'])->name('payment.qris-trial');
     Route::get('/payment/qris-otomatis/{id}/sukses', [\App\Http\Controllers\GoqrisTrialController::class, 'automaticSuccess'])
         ->whereUuid('id')->name('payment.qris-trial.success');
+    Route::post('/payment/qris-otomatis/{id}/manual', [\App\Http\Controllers\GoqrisTrialController::class, 'switchToManual'])
+        ->whereUuid('id')->middleware('throttle:6,1')->block(15, 15)->name('payment.qris-trial.manual');
+    Route::post('/payment/qris-otomatis/{id}/perbarui', [\App\Http\Controllers\GoqrisTrialController::class, 'renewAutomaticCheckout'])
+        ->whereUuid('id')->middleware('throttle:6,1')->block(15, 15)->name('payment.qris-trial.renew');
     Route::post('/payment/qris-otomatis/{invoice_number}', [\App\Http\Controllers\GoqrisTrialController::class, 'createCheckoutTrial'])
         ->middleware('throttle:3,1')->block(15, 15)->name('payment.qris-trial.create');
     Route::post('/checkout/otomatis', [\App\Http\Controllers\GoqrisTrialController::class, 'startAutomaticCheckout'])

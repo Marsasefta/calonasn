@@ -126,6 +126,7 @@
         $providerError = $trial ? session('goqris_order_error.' . $trial->id) : null;
         $quotaExhausted = $trial?->status === 'rejected' && (int) $httpStatus === 403
             && str_contains(strtolower((string) $providerError), 'kuota harian tercapai');
+        $canSwitchToManual = $trial?->status === 'rejected' && $trial?->checkout_purchase;
     @endphp
     @include('partials.navbar')
     @include('partials.navbar-student')
@@ -229,16 +230,13 @@
                             @if ($trial?->status === 'paid')
                                 <p class="alert alert-success mb-0">Pembayaran berhasil diverifikasi oleh GoQRIS.</p>
                             @elseif ($trial?->status === 'unknown')
-                                <p class="alert alert-warning mb-0">GoQRIS belum mengonfirmasi pembuatan QR. Hubungi admin untuk memeriksa percobaan ini.</p>
+                                <p class="alert alert-warning">Status tagihan belum terkonfirmasi. Hubungi admin sebelum mencoba membayar lagi.</p>
+                                <a class="btn btn-outline-primary" href="{{ url()->current() }}">Cek Status</a>
                             @else
                                 @if ($trial)
                                     <p class="alert alert-warning">
                                         @if ($trial->status === 'rejected')
-                                            GoQRIS
-                                            @if ($httpStatus)
-                                                (HTTP {{ $httpStatus }})
-                                            @endif
-                                            · {{ $providerError ?? 'Pesan error tidak tersedia untuk percobaan ini.' }}
+                                            Pembayaran otomatis sedang tidak tersedia. Kamu bisa melanjutkan dengan QRIS manual.
                                         @else
                                             QR sudah kedaluwarsa. Jika belum bayar, buat tagihan baru. Jika sudah bayar, hubungi admin lewat WhatsApp sebelum mencoba lagi.
                                         @endif
@@ -252,8 +250,20 @@
                                         <h3 class="h6 fw-bold">QRIS Pembayaran Manual</h3>
                                         <img src="{{ asset('image/qris.jpeg') }}" alt="QRIS statis CalonASN" class="img-fluid">
                                     </div>
-                                    <p class="text-muted small">Kembali ke checkout dan pilih Lanjutkan Pembayaran untuk membuat tagihan manual sebelum transfer. Gunakan nominal pada tagihan dan unggah bukti setelah membayar.</p>
+                                @endif
+                                @if ($canSwitchToManual)
+                                    <p class="text-muted small">Gunakan nominal yang tertera di tagihan manual sebelum transfer.</p>
+                                    <form method="POST" action="{{ route('payment.qris-trial.manual', $trial->id) }}">
+                                        @csrf
+                                        <button type="submit" class="btn btn-primary">Lanjut ke Pembayaran Manual</button>
+                                    </form>
+                                @elseif ($trial?->status === 'rejected')
                                     <a class="btn btn-primary" href="{{ $checkoutUrl ?? route('checkout', $transaction->tryout_id) }}">Lanjut ke Pembayaran Manual</a>
+                                @elseif ($trial?->status === 'pending' && $trial->checkout_purchase)
+                                    <form method="POST" action="{{ route('payment.qris-trial.renew', $trial->id) }}">
+                                        @csrf
+                                        <button type="submit" class="btn btn-primary">Buat Tagihan Baru</button>
+                                    </form>
                                 @elseif (isset($checkoutUrl))
                                     <a class="btn btn-primary" href="{{ $checkoutUrl }}">Kembali ke Checkout</a>
                                 @else
