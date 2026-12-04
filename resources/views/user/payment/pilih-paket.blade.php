@@ -51,17 +51,16 @@
                             <p class="text-muted small">Fokus latih manajemen waktu dengan 1x simulasi CAT.</p>
 
                             <div class="mt-4 p-3 bg-light rounded-3 border">
-                                <p class="text-muted small mb-1"><del>Rp 50.000</del> • Investasi Normal:</p>
+                                @php
+                                    $hargaPaket = (int) ($tryoutMandiri->price ?? 20000);
+                                    $hargaPromo = max(0, $hargaPaket - (int) ($promo24h['discount_amount'] ?? 0));
+                                @endphp
                                 <p class="display-5 fw-bolder text-dark mb-0">
-                                    Rp 20.000 <span class="fs-6 text-muted fw-normal">/selamanya</span>
+                                    Rp {{ number_format($hargaPromo, 0, ',', '.') }} <span class="fs-6 text-muted fw-normal">/selamanya</span>
                                 </p>
                                 @if (!empty($promo24h))
-                                    <div class="mt-2 pt-2 border-top border-secondary border-opacity-25">
-                                        <span class="badge bg-success text-white px-2.5 py-1.5 small shadow-xs text-wrap lh-base text-start d-inline-block">
-                                            <i class="bi bi-tag-fill me-1"></i> + Kupon {{ $promo24h['code'] }} ({{ $promo24h['deadline_label'] ?? 'Terbatas 2 Jam' }}) jadi: <strong
-                                                class="fs-6">Rp {{ number_format(max(0, 20000 - (int) ($promo24h['discount_amount'] ?? 7000)), 0, ',', '.') }}</strong>
-                                        </span>
-                                    </div>
+                                    <p class="small fw-semibold mb-1">Pakai kode {{ $promo24h['code'] }} di checkout</p>
+                                    <p class="small text-muted mb-0">Harga sebelum promo Rp {{ number_format($hargaPaket, 0, ',', '.') }}</p>
                                 @endif
                             </div>
                         </div>
@@ -150,17 +149,16 @@
                                     </div>
                                 @else
                                     <div class="p-3 bg-primary-soft rounded-3 border border-primary border-opacity-25">
-                                        <p class="text-primary small mb-1 fw-semibold"><del class="text-muted">Rp 149.000</del> • Investasi Normal:</p>
+                                        @php
+                                            $hargaPaket = (int) ($tryoutLengkap->price ?? 49000);
+                                            $hargaPromo = max(0, $hargaPaket - (int) ($promo24h['discount_amount'] ?? 0));
+                                        @endphp
                                         <p class="display-5 fw-bolder text-primary mb-0">
-                                            Rp 49.000 <span class="fs-6 text-muted fw-normal">/selamanya</span>
+                                            Rp {{ number_format($hargaPromo, 0, ',', '.') }} <span class="fs-6 text-muted fw-normal">/selamanya</span>
                                         </p>
                                         @if (!empty($promo24h))
-                                            <div class="mt-2 pt-2 border-top border-primary border-opacity-25">
-                                                <span class="badge bg-primary text-white px-2.5 py-1.5 small shadow-sm text-wrap lh-base text-start d-inline-block">
-                                                    <i class="bi bi-tag-fill me-1"></i> + Kupon {{ $promo24h['code'] }} ({{ $promo24h['deadline_label'] ?? 'Terbatas 2 Jam' }}) jadi: <strong
-                                                        class="fs-6 text-warning">Rp {{ number_format(max(0, 49000 - (int) ($promo24h['discount_amount'] ?? 7000)), 0, ',', '.') }}</strong>
-                                                </span>
-                                            </div>
+                                            <p class="small fw-semibold mb-1">Pakai kode {{ $promo24h['code'] }} di checkout</p>
+                                            <p class="small text-muted mb-0">Harga sebelum promo Rp {{ number_format($hargaPaket, 0, ',', '.') }}</p>
                                         @endif
                                     </div>
                                 @endif
