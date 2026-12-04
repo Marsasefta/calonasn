@@ -45,6 +45,12 @@ return [
         'token' => env('FONNTE_TOKEN'),
     ],
 
+    'meta' => [
+        'pixel_id' => env('META_PIXEL_ID', '1537295501099660'),
+        'capi_token' => env('META_CAPI_ACCESS_TOKEN'),
+        'test_event_code' => env('META_CAPI_TEST_EVENT_CODE'),
+    ],
+
     'openai' => [
         'api_key' => env('OPENAI_API_KEY'),
         'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
