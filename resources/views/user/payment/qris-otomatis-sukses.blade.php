@@ -27,5 +27,34 @@
     </main>
 
     @include('partials.scripts')
+    @if ($purchase?->status === 'success' && $purchase->verified_by === 'goqris' && $purchase->total_amount > 0)
+        <script>
+            (() => {
+                if (typeof fbq !== 'function') return;
+
+                const eventId = @json($purchase->invoice_number);
+                const storageKey = 'meta-purchase:' + eventId;
+                try {
+                    if (localStorage.getItem(storageKey)) return;
+                } catch {
+                    // Browser dapat menonaktifkan penyimpanan lokal.
+                }
+
+                fbq('track', 'Purchase', {
+                    content_name: @json($purchase->tryout?->title ?? 'Paket Tryout Premium'),
+                    content_ids: [@json((string) $purchase->tryout_id)],
+                    content_type: 'product',
+                    value: {{ (int) $purchase->total_amount }},
+                    currency: 'IDR'
+                }, { eventID: eventId });
+
+                try {
+                    localStorage.setItem(storageKey, '1');
+                } catch {
+                    // Event tetap dapat dikirim saat penyimpanan lokal diblokir.
+                }
+            })();
+        </script>
+    @endif
 </body>
 </html>
