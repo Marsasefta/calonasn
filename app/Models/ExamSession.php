@@ -7,6 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class ExamSession extends Model
 {
+    public function scopeRanked(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->whereNotNull('end_time')->whereHas('user', fn ($user) =>
+            $user->where('is_hidden_from_ranking', false));
+    }
+
     use HasFactory;
 
     protected $fillable = [

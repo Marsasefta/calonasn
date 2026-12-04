@@ -3,6 +3,7 @@
 
 <head>
     @include('partials.head')
+    <link href="{{ asset('build/assets/plugins/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}" rel="stylesheet">
 
     <title>Peringkat Nasional CAT CPNS | CalonASN.id</title>
 </head>
@@ -143,7 +144,7 @@
                             <span class="text-muted small">Passing Grade: TWK 65 | TIU 80 | TKP 166</span>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle text-nowrap mb-0">
+                            <table id="ranking-table" class="table table-hover align-middle text-nowrap mb-0 w-100">
                                 <thead class="table-light">
                                     <tr>
                                         <th class="ps-3 py-3" style="width: 70px;">Rank</th>
@@ -157,12 +158,12 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @forelse ($rankings as $row)
+                                    @foreach ($rankings as $row)
                                         @php
                                             $isMe = ($row['user_id'] === auth()->id());
                                         @endphp
                                         <tr class="{{ $isMe ? 'table-warning fw-medium' : '' }}">
-                                            <td class="ps-3 fw-bold">
+                                            <td class="ps-3 fw-bold" data-order="{{ $row['rank'] }}">
                                                 @if ($row['rank'] === 1)
                                                     <span class="badge bg-warning text-dark rounded-circle p-2">🥇 1</span>
                                                 @elseif ($row['rank'] === 2)
@@ -175,10 +176,6 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-sm me-2">
-                                                        <img src="https://ui-avatars.com/api/?name={{ urlencode($row['name']) }}&background=1e40af&color=fff&size=64"
-                                                            class="rounded-circle" width="32" height="32" alt="{{ $row['name'] }}">
-                                                    </div>
                                                     <div>
                                                         <span class="text-dark fw-bold">{{ $row['name'] }}</span>
                                                         @if ($isMe)
@@ -220,13 +217,7 @@
                                                 <i class="fe fe-clock me-1"></i>{{ $row['time'] }}
                                             </td>
                                         </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="8" class="text-center py-4 text-muted">
-                                                Belum ada data peringkat yang tersedia saat ini.
-                                            </td>
-                                        </tr>
-                                    @endforelse
+                                    @endforeach
                                 </tbody>
                             </table>
                         </div>
@@ -243,17 +234,26 @@
     <script src="assets/js/vendors/tnsSlider.js"></script>
     <script src="assets/js/vendors/chart.js"></script>
     <script src="assets/js/vendors/navbar-nav.js"></script>
-</body>
-
-</html>
-
-    <!-- Scroll top -->
-    @include('partials.btn-scroll-top')
-    <!-- Scripts -->
-    @include('partials.scripts')
-    <script src="assets/js/vendors/tnsSlider.js"></script>
-    <script src="assets/js/vendors/chart.js"></script>
-    <script src="assets/js/vendors/navbar-nav.js"></script>
+    <script src="{{ asset('build/assets/plugins/datatables.net/js/dataTables.min.js') }}"></script>
+    <script src="{{ asset('build/assets/plugins/datatables.net-bs5/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            new DataTable('#ranking-table', {
+                order: [[0, 'asc']],
+                pageLength: 10,
+                lengthMenu: [10, 25, 50],
+                language: {
+                    search: 'Cari peserta:',
+                    lengthMenu: 'Tampilkan _MENU_ peserta',
+                    info: 'Peserta _START_–_END_ dari _TOTAL_',
+                    infoEmpty: 'Tidak ada peserta',
+                    infoFiltered: '(dari _MAX_ peserta)',
+                    emptyTable: 'Belum ada data peringkat.',
+                    zeroRecords: 'Peserta tidak ditemukan.'
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>

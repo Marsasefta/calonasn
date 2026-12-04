@@ -531,11 +531,12 @@ class UjianController extends Controller
         $isPaketMandiri = ($user?->package_status === 'tryout');
         $hargaUpgrade = (int) (Tryout::find(3)->price ?? 29000);
 
-        $totalParticipants = ExamSession::whereNotNull('end_time')
+        $totalParticipants = ExamSession::ranked()
             ->distinct('user_id')
             ->count('user_id');
-        $sessionRank = ExamSession::whereNotNull('end_time')
+        $sessionRank = $user?->is_hidden_from_ranking ? null : ExamSession::ranked()
             ->where('total_score', '>', $totalSkor)
+            ->where('user_id', '!=', $userId)
             ->distinct('user_id')
             ->count('user_id') + 1;
 

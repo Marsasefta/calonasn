@@ -474,7 +474,7 @@
                                     <div class="d-flex align-items-center">
                                         <span class="fs-4 me-3">{{ $medal }}</span>
                                         <div>
-                                            <h6 class="mb-0 fw-bold text-dark">{{ $top->user->name ?? 'Peserta' }}</h6>
+                                            <h6 class="mb-0 fw-bold text-dark">{{ $top->user?->maskedName() ?? 'Peserta' }}</h6>
                                             <small class="text-muted">TWK: {{ $top->score_twk }} | TIU: {{ $top->score_tiu }} | TKP: {{ $top->score_tkp }}</small>
                                         </div>
                                     </div>

@@ -123,8 +123,8 @@
                                                 <div class="d-inline-flex align-items-center gap-1 flex-nowrap">
                                                     <form action="{{ route('admin.reports.toggle-hidden', $report->id) }}" method="POST" class="mb-0 d-inline">
                                                         @csrf
-                                                        <button type="submit" class="btn btn-sm {{ $report->is_hidden ? 'btn-warning text-dark' : 'btn-outline-secondary' }} text-nowrap" title="{{ $report->is_hidden ? 'Klik untuk tampilkan kembali di peringkat' : 'Klik untuk sembunyikan dari peringkat' }}">
-                                                            {{ $report->is_hidden ? 'Tampilkan' : 'Hidden' }}
+                                                        <button type="submit" class="btn btn-sm {{ $report->user?->is_hidden_from_ranking ? 'btn-warning text-dark' : 'btn-outline-secondary' }} text-nowrap" @disabled(!$report->user) title="{{ $report->user?->is_hidden_from_ranking ? 'Tampilkan akun kembali di peringkat' : 'Sembunyikan akun dari seluruh peringkat' }}">
+                                                            {{ $report->user?->is_hidden_from_ranking ? 'Tampilkan' : 'Hidden' }}
                                                         </button>
                                                     </form>
                                                     <form action="{{ route('admin.reports.destroy', $report->id) }}" method="POST" class="delete-report-form mb-0 d-inline">

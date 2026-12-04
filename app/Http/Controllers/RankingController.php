@@ -11,8 +11,7 @@ class RankingController extends Controller
         // 1. Ambil sesi ujian yang sudah selesai, diurutkan sesuai Standar BKN:
         // Prioritas: Total Skor DESC -> Skor TKP DESC -> Skor TIU DESC -> Skor TWK DESC
         $sessions = ExamSession::with('user')
-            ->whereNotNull('end_time')
-            ->where('is_hidden', false)
+            ->ranked()
             ->orderByDesc('total_score')
             ->orderByDesc('score_tkp')
             ->orderByDesc('score_tiu')
@@ -43,7 +42,7 @@ class RankingController extends Controller
             return [
                 'rank' => $index + 1,
                 'user_id' => $session->user_id,
-                'name' => $session->user->name ?? 'Peserta',
+                'name' => $session->user?->maskedName() ?? 'Peserta',
                 'twk' => $twk,
                 'tiu' => $tiu,
                 'tkp' => $tkp,

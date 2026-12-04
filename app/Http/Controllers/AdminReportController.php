@@ -38,10 +38,12 @@ class AdminReportController extends Controller
     {
         $session = ExamSession::with('user')->findOrFail($id);
         $userName = $session->user?->name ?? 'Peserta';
-        $session->is_hidden = !$session->is_hidden;
-        $session->save();
+        $user = $session->user;
+        abort_unless($user, 404);
+        $user->is_hidden_from_ranking = !$user->is_hidden_from_ranking;
+        $user->save();
 
-        $statusText = $session->is_hidden
+        $statusText = $user->is_hidden_from_ranking
             ? "disembunyikan dari daftar peringkat peserta"
             : "ditampilkan kembali di daftar peringkat peserta";
 

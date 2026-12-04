@@ -267,13 +267,16 @@ class DashboardController extends Controller
 
         // Top 3 Peserta Nasional (Unik per User)
         $topNational = ExamSession::with('user:id,name')
-            ->whereNotNull('end_time')
+            ->ranked()
             ->orderByDesc('total_score')
+            ->orderByDesc('score_tkp')
+            ->orderByDesc('score_tiu')
+            ->orderByDesc('score_twk')
             ->get()
             ->unique('user_id')
             ->take(3);
 
-        $totalParticipants = ExamSession::whereNotNull('end_time')
+        $totalParticipants = ExamSession::ranked()
             ->distinct('user_id')
             ->count('user_id');
 
@@ -288,12 +291,12 @@ class DashboardController extends Controller
             $passRatio = round(($passedCount / $totalUserExams) * 100);
 
             // Hitung peringkat user secara nasional berdasarkan skor tertinggi user
-            $usersWithHigherScore = ExamSession::whereNotNull('end_time')
-                ->where('total_score', '>', $highestScore)
-                ->distinct('user_id')
-                ->count('user_id');
-
-            $userRank = $usersWithHigherScore + 1;
+            if (!$user->is_hidden_from_ranking) {
+                $userRank = ExamSession::ranked()
+                    ->where('total_score', '>', $highestScore)
+                    ->distinct('user_id')
+                    ->count('user_id') + 1;
+            }
 
             // Data grafik perkembangan skor
             foreach ($userSessions as $index => $session) {
