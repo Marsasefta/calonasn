@@ -22,7 +22,8 @@ class RankingController extends Controller
         $uniqueSessions = $sessions->unique('user_id')->values();
 
         // 3. Mapping data peringkat lengkap dengan kalkulasi Passing Grade (TWK >= 65, TIU >= 80, TKP >= 166)
-        $rankings = $uniqueSessions->map(function ($session, $index) {
+        $myUserId = auth()->id();
+        $rankings = $uniqueSessions->map(function ($session, $index) use ($myUserId) {
             $duration = '-';
             if ($session->start_time && $session->end_time) {
                 $seconds = abs($session->end_time->diffInSeconds($session->start_time));
@@ -42,7 +43,9 @@ class RankingController extends Controller
             return [
                 'rank' => $index + 1,
                 'user_id' => $session->user_id,
-                'name' => $session->user?->maskedName() ?? 'Peserta',
+                'name' => ($myUserId && (int) $session->user_id === (int) $myUserId)
+                    ? ($session->user?->name ?? 'Peserta')
+                    : ($session->user?->maskedName() ?? 'Peserta'),
                 'twk' => $twk,
                 'tiu' => $tiu,
                 'tkp' => $tkp,
@@ -53,7 +56,6 @@ class RankingController extends Controller
         })->toArray();
 
         // 4. Cari posisi peringkat user yang sedang login
-        $myUserId = auth()->id();
         $myRank = collect($rankings)->firstWhere('user_id', $myUserId);
         $totalParticipants = count($rankings);
 
