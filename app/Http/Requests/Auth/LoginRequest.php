@@ -53,6 +53,17 @@ class LoginRequest extends FormRequest
 
         RateLimiter::hit($this->throttleKey());
 
+        $loginInput = trim((string) $this->input('login'));
+        $existingUser = \App\Models\User::where('email', $loginInput)
+            ->orWhere('name', $loginInput)
+            ->first();
+
+        if ($existingUser) {
+            throw ValidationException::withMessages([
+                'login' => 'Password salah. Jika akun ini terdaftar menggunakan Google, silakan klik tombol "Masuk dengan Google" atau gunakan Lupa Password.',
+            ]);
+        }
+
         throw ValidationException::withMessages([
             'login' => trans('auth.failed'),
         ]);
