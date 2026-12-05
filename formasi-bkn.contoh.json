@@ -1,0 +1,22 @@
+{
+  "is_sample": true,
+  "source_url": "https://sscasn.bkn.go.id/daftar-formasi/",
+  "synced_at": null,
+  "data": [
+    {
+      "source_id": "contoh-001",
+      "tahun": 2026,
+      "jenis_pengadaan": "CPNS",
+      "instansi": "Instansi Contoh",
+      "jabatan": "Jabatan Contoh",
+      "lokasi_penempatan": "Lokasi Contoh",
+      "kualifikasi_pendidikan": [
+        {
+          "jenjang": "S-1",
+          "program_studi": "Informatika"
+        }
+      ],
+      "jumlah_kebutuhan": 2
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "is_sample": true,
+  "source_url": "https://rekrutmencpns.id/formasi",
+  "source_type": "situs_pihak_ketiga",
+  "verified_against_bkn": false,
+  "data": [
+    {
+      "source_id": "db6c0b66f61a",
+      "source_url": "https://rekrutmencpns.id/formasi/pengaman-pemasyarakatan-pemula-kementerian-imigrasi-dan-pemasyarakatan-db6c0b66f61a",
+      "tahun": 2026,
+      "jenis_pengadaan": "CPNS",
+      "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
+      "jabatan": "Pengaman Pemasyarakatan Pemula",
+      "lokasi_penempatan": "UPT Imigrasi dan Pemasyarakatan 1",
+      "kualifikasi_pendidikan": [
+        {
+          "jenjang": "SLTA",
+          "program_studi": "SLTA/SMA SEDERAJAT"
+        },
+        {
+          "jenjang": "SLTA",
+          "program_studi": "SLTA SEDERAJAT"
+        }
+      ],
+      "jumlah_kebutuhan": 2644
+    }
+  ]
+}

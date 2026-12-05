@@ -50,6 +50,8 @@ Route::get('/', function () {
 });
 
 // Di area publik (luar middleware admin)
+Route::get('/formasi', App\Http\Controllers\FormasiController::class)->name('formasi.index');
+
 Route::get('/blog', [App\Http\Controllers\BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
 

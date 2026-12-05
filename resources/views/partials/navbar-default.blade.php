@@ -34,6 +34,12 @@
                         <span class="badge bg-danger-soft text-danger me-1">Demo</span> Simulasi
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link px-3 py-2 rounded-pill hover-bg-light transition {{ request()->routeIs('formasi.index') ? 'text-primary fw-bold active' : 'text-dark' }}"
+                        href="{{ route('formasi.index') }}" @if (request()->routeIs('formasi.index')) aria-current="page" @endif>
+                        Formasi
+                    </a>
+                </li>
                 {{-- Di-hide sementara
                 <li class="nav-item">
                     <a class="nav-link px-3 py-2 rounded-pill hover-bg-light transition {{ request()->routeIs('blog.*') ? 'text-primary fw-bold active' : 'text-dark' }}" href="{{ route('blog.index') }}">
