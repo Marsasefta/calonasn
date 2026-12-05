@@ -214,6 +214,18 @@ class BankSoalController extends Controller
         return Excel::download(new \App\Exports\SoalTemplateExport(), 'template_import_bank_soal.xlsx');
     }
 
+    public function exportBankSoal(Request $request)
+    {
+        $kategori = strtoupper(trim((string) $request->query('kategori', '')));
+        $allowed = ['TWK', 'TIU', 'TKP'];
+        $selectedCategory = in_array($kategori, $allowed, true) ? $kategori : null;
+
+        $suffix = $selectedCategory ? strtolower($selectedCategory) : 'semua';
+        $filename = 'bank_soal_' . $suffix . '_' . now()->format('Ymd_His') . '.xlsx';
+
+        return Excel::download(new \App\Exports\BankSoalExport($selectedCategory), $filename);
+    }
+
     public function importBankSoal(Request $request)
     {
         $request->validate([

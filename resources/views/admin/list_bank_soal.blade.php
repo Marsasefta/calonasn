@@ -91,20 +91,33 @@
                             @php
                                 $categoryCounts = $questions->groupBy(fn ($q) => strtoupper(trim($q->category->name ?? '')))->map->count();
                             @endphp
-                            <ul class="nav nav-pills mb-3 gap-2" id="question-category-tabs" role="tablist">
-                                <li class="nav-item" role="presentation">
-                                    <button type="button" class="nav-link active fw-semibold" data-category="">
-                                        Semua <span class="badge bg-white text-primary ms-1">{{ $questions->count() }}</span>
-                                    </button>
-                                </li>
-                                @foreach(['TWK', 'TIU', 'TKP'] as $catName)
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <ul class="nav nav-pills gap-2 mb-0" id="question-category-tabs" role="tablist">
                                     <li class="nav-item" role="presentation">
-                                        <button type="button" class="nav-link fw-semibold" data-category="{{ $catName }}">
-                                            {{ $catName }} <span class="badge bg-light text-dark ms-1">{{ $categoryCounts[$catName] ?? 0 }}</span>
+                                        <button type="button" class="nav-link active fw-semibold" data-category="">
+                                            Semua <span class="badge bg-white text-primary ms-1">{{ $questions->count() }}</span>
                                         </button>
                                     </li>
-                                @endforeach
-                            </ul>
+                                    @foreach(['TWK', 'TIU', 'TKP'] as $catName)
+                                        <li class="nav-item" role="presentation">
+                                            <button type="button" class="nav-link fw-semibold" data-category="{{ $catName }}">
+                                                {{ $catName }} <span class="badge bg-light text-dark ms-1">{{ $categoryCounts[$catName] ?? 0 }}</span>
+                                            </button>
+                                        </li>
+                                    @endforeach
+                                </ul>
+
+                                <div class="d-flex flex-wrap gap-1">
+                                    <a href="{{ route('admin.list-bank-soal.export') }}" class="btn btn-sm btn-outline-success fw-semibold">
+                                        <i class="fe fe-download me-1"></i> Export Semua
+                                    </a>
+                                    @foreach(['TWK', 'TIU', 'TKP'] as $catName)
+                                        <a href="{{ route('admin.list-bank-soal.export', ['kategori' => $catName]) }}" class="btn btn-sm btn-success fw-semibold">
+                                            <i class="fe fe-download me-1"></i> Export {{ $catName }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
 
                             <div class="table-responsive">
                                 <table class="table table-bordered table-hover table-striped nowrap" id="questions-table" style="width:100%">

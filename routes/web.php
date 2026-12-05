@@ -189,6 +189,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         })->name('conversion.index');
         Route::get('/create-bank-soal', [BankSoalController::class, 'createBankSoal'])->name('create-bank-soal');
         Route::get('/list-bank-soal', [BankSoalController::class, 'listBankSoal'])->name('list-bank-soal');
+        Route::get('/list-bank-soal/export', [BankSoalController::class, 'exportBankSoal'])->name('list-bank-soal.export');
         Route::get('/bank-soal/{question}/pratinjau', [BankSoalController::class, 'previewBankSoal'])->name('preview-bank-soal');
         Route::get('/edit-bank-soal/{id}', [BankSoalController::class, 'editBankSoal'])->name('edit-bank-soal');
         Route::put('/update-bank-soal/{id}', [BankSoalController::class, 'updateBankSoal'])->name('update-bank-soal');
