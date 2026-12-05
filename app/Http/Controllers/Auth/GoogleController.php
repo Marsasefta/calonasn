@@ -47,6 +47,7 @@ class GoogleController extends Controller
                 ]);
                 $newUser->referred_by = ReferralProgram::resolveReferrer(session('referral_code'))?->id;
                 $newUser->save();
+                \App\Services\TelegramNotifier::notifyNewUser($newUser, 'Google');
 
                 Auth::login($newUser);
                 session()->flash('complete_registration_pixel', true);

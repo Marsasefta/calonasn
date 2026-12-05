@@ -112,6 +112,7 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         // Proses registrasi user baru selesai...
+        \App\Services\TelegramNotifier::notifyNewUser($user, 'Manual');
         Auth::login($user);
 
         if ($user->role !== 'admin') {
