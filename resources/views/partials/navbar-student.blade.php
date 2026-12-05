@@ -144,6 +144,12 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('formasi.*') ? 'active' : '' }}"
+                                href="{{ route('formasi.index') }}">
+                                <i class="fe fe-briefcase nav-icon"></i> Info Formasi
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('sertifikat.riwayat') ? 'active' : '' }}"
                                 href="{{ route('sertifikat.riwayat') }}">
                                 <i class="fe fe-award nav-icon"></i> Riwayat Tryout

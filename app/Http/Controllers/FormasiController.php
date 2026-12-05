@@ -105,7 +105,7 @@ class FormasiController extends Controller
             $formasiList->appends($activeFilters);
         }
 
-        return view('formasi', compact(
+        return view(auth()->check() ? 'user.formasi' : 'formasi', compact(
             'catalog',
             'formasiList',
             'query',
