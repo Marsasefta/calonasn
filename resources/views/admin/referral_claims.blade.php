@@ -91,7 +91,16 @@
                                             </td>
                                             <td><code>{{ strtoupper($ref->short_referral_code ?? $ref->referral_code ?? '-') }}</code></td>
                                             <td class="text-center"><span class="badge bg-light text-dark border">{{ $ref->total_referrals }}</span></td>
-                                            <td class="text-center"><span class="badge bg-success">{{ $ref->paid_referrals }}</span></td>
+                                            <td class="text-center">
+                                                <button type="button"
+                                                    class="btn btn-sm btn-success rounded-pill px-3 fw-semibold btn-referral-friends"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#referralFriendsModal"
+                                                    data-referrer-name="{{ $ref->name }}"
+                                                    data-friends='@json($ref->referred_friends)'>
+                                                    {{ $ref->paid_referrals }} <i class="fe fe-eye ms-1"></i>
+                                                </button>
+                                            </td>
                                             <td class="text-center">
                                                 <span class="badge {{ $ref->unclaimed_referrals >= 5 ? 'bg-warning text-dark' : 'bg-secondary' }}">
                                                     {{ $ref->unclaimed_referrals }}
@@ -111,6 +120,78 @@
             </main>
         </div>
     </div>
+    <!-- Modal Detail Teman Referral -->
+    <div class="modal fade" id="referralFriendsModal" tabindex="-1" aria-labelledby="referralFriendsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="referralFriendsModalLabel">Daftar Referral</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nama</th>
+                                    <th>Email</th>
+                                    <th>Paket</th>
+                                    <th>Tanggal Daftar</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="referralFriendsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     @include('partials.scripts')
+    <script>
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('.btn-referral-friends');
+            if (!btn) return;
+
+            const name = btn.getAttribute('data-referrer-name') || 'Peserta';
+            let friends = [];
+            try {
+                friends = JSON.parse(btn.getAttribute('data-friends') || '[]');
+            } catch (err) {
+                friends = [];
+            }
+
+            document.getElementById('referralFriendsModalLabel').textContent = 'Referral milik ' + name;
+            const tbody = document.getElementById('referralFriendsBody');
+            tbody.innerHTML = '';
+
+            if (!friends.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada data teman.</td></tr>';
+                return;
+            }
+
+            friends.forEach((f, idx) => {
+                const tr = document.createElement('tr');
+                const badge = f.has_paid
+                    ? '<span class="badge bg-success">Sudah Beli</span>'
+                    : '<span class="badge bg-secondary">Belum Beli</span>';
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td class="fw-semibold"></td>
+                    <td></td>
+                    <td><small></small></td>
+                    <td><small class="text-muted"></small></td>
+                    <td>${badge}</td>
+                `;
+                tr.children[1].textContent = f.name || '-';
+                tr.children[2].textContent = f.email || '-';
+                tr.children[3].firstChild.textContent = f.package || '-';
+                tr.children[4].firstChild.textContent = f.joined_at || '-';
+                tbody.appendChild(tr);
+            });
+        });
+    </script>
 </body>
 </html>

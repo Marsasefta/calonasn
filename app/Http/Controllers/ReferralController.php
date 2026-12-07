@@ -88,7 +88,7 @@ class ReferralController extends Controller
             'payout_method.in' => 'Pilih metode pencairan yang tersedia.',
         ]);
 
-        DB::transaction(function () use ($request, $data) {
+        $createdClaim = DB::transaction(function () use ($request, $data) {
             $user = User::lockForUpdate()->findOrFail($request->user()->id);
             abort_unless(ReferralProgram::canRefer($user), 403);
             $ids = ReferralProgram::paidReferrals($user)->whereNull('referral_claim_id')
@@ -107,7 +107,21 @@ class ReferralController extends Controller
                 'amount' => $groups * ReferralProgram::REWARD_AMOUNT,
             ]);
             User::whereKey($ids->take($count)->all())->update(['referral_claim_id' => $claim->id]);
+
+            return $claim->load('user');
         }, 3);
+
+        try {
+            \Illuminate\Support\Facades\Notification::route('mail', ['fenthalari@gmail.com', 'marsasefta02@gmail.com'])
+                ->notify(new \App\Notifications\AdminReferralClaimNotification($createdClaim));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Gagal mengirim email AdminReferralClaimNotification', [
+                'claim_id' => $createdClaim->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        \App\Services\TelegramNotifier::notifyReferralClaim($createdClaim);
 
         return redirect()->route('referral.index')->with('success', 'Klaim bonus diajukan. Pantau statusnya di bawah.');
     }
@@ -130,6 +144,21 @@ class ReferralController extends Controller
                 $referrer->unclaimed_referrals = ReferralProgram::paidReferrals($referrer)
                     ->whereNull('referral_claim_id')
                     ->count();
+                $referrer->referred_friends = ReferralProgram::referrals($referrer)
+                    ->with(['transactions' => function ($q) {
+                        $q->whereRaw("LOWER(status) = 'success'")->with('tryout:id,title');
+                    }])
+                    ->withExists(['transactions as has_paid' => ReferralProgram::paidPackages(...)])
+                    ->latest('id')
+                    ->get(['id', 'name', 'email', 'created_at'])
+                    ->map(fn (User $friend) => [
+                        'name' => $friend->name,
+                        'email' => $friend->email,
+                        'joined_at' => $friend->created_at?->setTimezone('Asia/Jakarta')->format('d M Y H:i') ?? '-',
+                        'has_paid' => (bool) $friend->has_paid,
+                        'package' => $friend->transactions->pluck('tryout.title')->filter()->unique()->implode(', ') ?: '-',
+                    ])
+                    ->values();
                 return $referrer;
             })
             ->sortByDesc('paid_referrals')

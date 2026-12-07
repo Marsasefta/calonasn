@@ -38,4 +38,39 @@ class TelegramNotifier
             ]);
         }
     }
+
+    public static function notifyReferralClaim(\App\Models\ReferralClaim $claim): void
+    {
+        $token = (string) config('services.telegram.bot_token', '');
+        $chatId = (string) config('services.telegram.chat_id', '');
+
+        if ($token === '' || $chatId === '') {
+            return;
+        }
+
+        try {
+            $userName = $claim->user->name ?? 'Peserta';
+            $userEmail = $claim->user->email ?? '-';
+            $amount = number_format((int) $claim->amount, 0, ',', '.');
+            $method = strtoupper((string) ($claim->payout_method ?? 'pulsa'));
+
+            $text = "🎁 <b>Klaim Bonus Referral Baru!</b>\n\n"
+                . "• <b>Peserta:</b> " . e($userName) . " (" . e($userEmail) . ")\n"
+                . "• <b>Nominal:</b> Rp {$amount}\n"
+                . "• <b>Metode:</b> " . e($method) . "\n"
+                . "• <b>Nomor Tujuan:</b> " . e($claim->phone) . "\n"
+                . "• <b>Jumlah Referral:</b> {$claim->referral_count} pembeli";
+
+            Http::timeout(5)->post("https://api.telegram.org/bot{$token}/sendMessage", [
+                'chat_id' => $chatId,
+                'text' => $text,
+                'parse_mode' => 'HTML',
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim notifikasi Telegram klaim referral', [
+                'claim_id' => $claim->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
 }
