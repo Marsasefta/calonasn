@@ -178,8 +178,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/kuota-goqris', [\App\Http\Controllers\GoqrisQuotaController::class, 'index'])
             ->name('goqris.quota');
-        Route::get('/klaim-pulsa', [\App\Http\Controllers\ReferralController::class, 'adminIndex'])->name('referral.index');
-        Route::patch('/klaim-pulsa/{claim}', [\App\Http\Controllers\ReferralController::class, 'update'])->name('referral.update');
+        Route::get('/referral', [\App\Http\Controllers\ReferralController::class, 'adminIndex'])->name('referral.index');
+        Route::patch('/referral/{claim}', [\App\Http\Controllers\ReferralController::class, 'update'])->name('referral.update');
         Route::get('/', function () {
             return redirect()->route('admin.dashboard');
         });

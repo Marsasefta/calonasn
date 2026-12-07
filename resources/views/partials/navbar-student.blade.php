@@ -105,10 +105,12 @@
                             </a>
                         </li>
                         @if ($hasAnyPaidNav)
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
-                                    href="{{ route('ujian.persiapan', 1) }}">
-                                    <i class="fe fe-edit nav-icon"></i> Mulai Tryout
+                            <li class="nav-item my-1">
+                                <a class="nav-link fw-bold d-flex align-items-center justify-content-between {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
+                                    href="{{ route('ujian.persiapan', 1) }}"
+                                    style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(14, 165, 233, 0.18)); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); border-radius: 8px;">
+                                    <span><i class="fe fe-edit nav-icon text-info"></i> Mulai Tryout</span>
+                                    <span class="badge bg-primary text-white rounded-pill" style="font-size: 0.65rem;">CAT</span>
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -124,10 +126,12 @@
                                     <i class="fe fe-unlock nav-icon"></i> Ujicoba Gratis
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
-                                    href="{{ route('ujian.persiapan', 1) }}">
-                                    <i class="fe fe-edit nav-icon"></i> Mulai Tryout
+                            <li class="nav-item my-1">
+                                <a class="nav-link fw-bold d-flex align-items-center justify-content-between {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
+                                    href="{{ route('ujian.persiapan', 1) }}"
+                                    style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(14, 165, 233, 0.18)); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); border-radius: 8px;">
+                                    <span><i class="fe fe-edit nav-icon text-info"></i> Mulai Tryout</span>
+                                    <span class="badge bg-primary text-white rounded-pill" style="font-size: 0.65rem;">CAT</span>
                                 </a>
                             </li>
                         @endif

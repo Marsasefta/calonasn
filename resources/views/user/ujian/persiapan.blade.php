@@ -198,7 +198,7 @@
                                     </div>
 
                                     <ul class="list-unstyled d-flex flex-column gap-2 text-dark small mb-4">
-                                        <li class="text-primary fw-semibold"><i class="fe fe-repeat text-primary me-2"></i><strong>Tryout Unlimited</strong> — Ulangi berkali-kali tanpa batas</li>
+                                        <li class="text-primary fw-semibold"><i class="fe fe-repeat text-primary me-2"></i><strong>Tryout Unlimited (Soal Berganti Tiap Sesi)</strong> — Ulangi berkali-kali tanpa batas dengan soal berbeda</li>
                                         <li class="text-primary fw-semibold"><i class="fe fe-book-open text-primary me-2"></i><strong>Full Modul Materi</strong> TWK, TIU, TKP Terstruktur</li>
                                         <li><i class="fe fe-check-circle text-primary me-2"></i>110 Soal HOTS BKN, Pembahasan PDF & Grafik Progres</li>
                                         <li><i class="fe fe-check-circle text-primary me-2"></i>Ranking Nasional & Sertifikat Resmi Ber-QR Code</li>

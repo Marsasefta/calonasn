@@ -59,6 +59,55 @@
                         {{ $claims->links('pagination::bootstrap-5') }}
                     </div>
                 </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h5 class="fw-bold mb-0">Peserta yang Sudah Dapat Referral</h5>
+                                <small class="text-muted">Pantauan peserta yang sudah berhasil mengajak teman mendaftar</small>
+                            </div>
+                            <span class="badge bg-primary">{{ $referrers->count() }} Peserta</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Peserta</th>
+                                        <th>Kode Referral</th>
+                                        <th class="text-center">Teman Daftar</th>
+                                        <th class="text-center">Sudah Beli</th>
+                                        <th class="text-center">Belum Diklaim</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse ($referrers as $ref)
+                                        <tr>
+                                            <td>{{ $loop->iteration }}</td>
+                                            <td>
+                                                <div class="fw-semibold">{{ $ref->name }}</div>
+                                                <small class="text-muted">{{ $ref->email }}</small>
+                                            </td>
+                                            <td><code>{{ strtoupper($ref->short_referral_code ?? $ref->referral_code ?? '-') }}</code></td>
+                                            <td class="text-center"><span class="badge bg-light text-dark border">{{ $ref->total_referrals }}</span></td>
+                                            <td class="text-center"><span class="badge bg-success">{{ $ref->paid_referrals }}</span></td>
+                                            <td class="text-center">
+                                                <span class="badge {{ $ref->unclaimed_referrals >= 5 ? 'bg-warning text-dark' : 'bg-secondary' }}">
+                                                    {{ $ref->unclaimed_referrals }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" class="text-muted text-center py-4">Belum ada peserta yang mendapatkan referral.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </main>
         </div>
     </div>

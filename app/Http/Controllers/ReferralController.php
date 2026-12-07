@@ -117,7 +117,26 @@ class ReferralController extends Controller
         $claims = ReferralClaim::with('user')->orderByRaw("CASE WHEN status IN ('pending', 'processing') THEN 0 ELSE 1 END")
             ->latest('id')->paginate(20);
 
-        return view('admin.referral_claims', compact('claims'));
+        $referrerIds = User::whereNotNull('referred_by')
+            ->where('role', '!=', 'admin')
+            ->distinct()
+            ->pluck('referred_by');
+
+        $referrers = User::whereIn('id', $referrerIds)
+            ->get(['id', 'name', 'email', 'short_referral_code', 'referral_code'])
+            ->map(function (User $referrer) {
+                $referrer->total_referrals = ReferralProgram::referrals($referrer)->count();
+                $referrer->paid_referrals = ReferralProgram::paidReferrals($referrer)->count();
+                $referrer->unclaimed_referrals = ReferralProgram::paidReferrals($referrer)
+                    ->whereNull('referral_claim_id')
+                    ->count();
+                return $referrer;
+            })
+            ->sortByDesc('paid_referrals')
+            ->sortByDesc('total_referrals')
+            ->values();
+
+        return view('admin.referral_claims', compact('claims', 'referrers'));
     }
 
     public function update(Request $request, ReferralClaim $claim)
