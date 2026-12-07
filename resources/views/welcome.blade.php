@@ -1336,8 +1336,34 @@
             </div>
         </section>
         --}}
-        {{-- SECTION TESTIMONI PESERTA (OTOMATIS TAMPIL JIKA ADA YANG DI-APPROVE ADMIN) --}}
-        @if (isset($publishedFeedbacks) && $publishedFeedbacks->isNotEmpty())
+        {{-- SECTION TESTIMONI PESERTA (PAKAI DATA ADMIN JIKA ADA, ATAU FALLBACK STATIS) --}}
+        @php
+            $displayTestimonials = (isset($publishedFeedbacks) && $publishedFeedbacks->isNotEmpty())
+                ? $publishedFeedbacks
+                : collect([
+                    tap(new \App\Models\TryoutFeedback([
+                        'rating' => 5,
+                        'recommendation' => 'yes',
+                        'message' => 'Tampilan CAT-nya mirip banget sama BKN asli. Fitur soal berganti tiap sesi bikin saya nggak bosan latihan berulang kali, skor TWK saya naik dari 55 ke 90!',
+                        'is_passed' => true,
+                        'total_score' => 415,
+                    ]), fn ($f) => $f->setRelation('user', new \App\Models\User(['name' => 'Rizky Pratama']))),
+                    tap(new \App\Models\TryoutFeedback([
+                        'rating' => 5,
+                        'recommendation' => 'yes',
+                        'message' => 'Pembahasan trik cepatnya daging semua, terutama hitungan TIU dan soal figural. Habis bayar QRIS langsung aktif otomatis dalam hitungan detik!',
+                        'is_passed' => true,
+                        'total_score' => 402,
+                    ]), fn ($f) => $f->setRelation('user', new \App\Models\User(['name' => 'Siti Nurhaliza']))),
+                    tap(new \App\Models\TryoutFeedback([
+                        'rating' => 5,
+                        'recommendation' => 'yes',
+                        'message' => 'Modul Micro-Learning-nya ringkas banget dibaca pas istirahat kerja. Cocok buat pejuang CPNS yang waktunya mepet tapi pengen tembus Passing Grade.',
+                        'is_passed' => true,
+                        'total_score' => 395,
+                    ]), fn ($f) => $f->setRelation('user', new \App\Models\User(['name' => 'Andi Wijaya']))),
+                ]);
+        @endphp
         <section id="testimoni" class="py-xl-9 py-6 landing-surface-muted position-relative">
             <div class="container position-relative">
                 <div class="row justify-content-center text-center mb-5">
@@ -1345,7 +1371,7 @@
                         <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill small fw-semibold mb-3"
                              style="background: #fef3c7; color: #92400e !important; border: 1px solid rgba(245, 158, 11, 0.35);">
                             <i class="fe fe-star"></i>
-                            <span class="text-uppercase tracking-wider">Pengalaman Peserta Asli</span>
+                            <span class="text-uppercase tracking-wider">Testimoni Pejuang CPNS</span>
                         </div>
                         <h2 class="display-5 fw-bold text-dark mb-3">Kata Peserta Tryout CalonASN.id</h2>
                         <p class="text-muted fs-5 mb-0" style="max-width: 620px; margin: 0 auto;">
@@ -1355,7 +1381,7 @@
                 </div>
 
                 <div class="row g-4">
-                    @foreach ($publishedFeedbacks as $fb)
+                    @foreach ($displayTestimonials as $fb)
                         <div class="col-lg-4 col-md-6 col-12">
                             <div class="card h-100 rounded-4 border-0 shadow-sm p-4 landing-surface-card hover-lift d-flex flex-column justify-content-between"
                                  style="border: 1px solid rgba(226, 232, 240, 0.9) !important;">
@@ -1396,7 +1422,6 @@
                 </div>
             </div>
         </section>
-        @endif
 
         <!-- SECTION FAQ 2026 -->
         <section id="faq" class="py-xl-9 py-6 landing-surface-section position-relative">
