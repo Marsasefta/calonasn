@@ -192,7 +192,7 @@
 
                                 <div class="alert alert-success bg-success-subtle border-0 rounded-4 py-3 px-4 mb-4 shadow-sm">
                                     <ul class="text-start mb-0 small fw-medium ps-3 text-success-emphasis">
-                                        <li class="mb-1"><strong>Simulasi Tanpa Batas:</strong> Kerjakan berkali-kali kapan saja.</li>
+                                        <li class="mb-1"><strong>Akses Tryout Unlimited (Soal Berganti Tiap Sesi):</strong> Bisa dicoba &amp; diulang sepuasnya kapan saja.</li>
                                         <li class="mb-1"><strong>Evaluasi Terupdate:</strong> Rapor, grafik perkembangan, ranking & sertifikat diperbarui tiap sesi.</li>
                                         <li>Pastikan koneksi internet stabil sebelum memulai ujian.</li>
                                     </ul>

@@ -893,7 +893,7 @@
                             <ul class="list-unstyled d-flex flex-column gap-3 text-dark mb-5 small">
                                 <li class="d-flex align-items-start gap-2.5 p-2 rounded-3 border border-primary border-opacity-25" style="background: #f0f7ff;">
                                     <i class="fa-solid fa-infinity text-primary fs-5 mt-0.5"></i>
-                                    <span><strong class="text-primary">Akses Tryout Unlimited (Tanpa Batas)</strong> — Bisa dicoba &amp; diulang sepuasnya kapan saja</span>
+                                    <span><strong class="text-primary">Akses Tryout Unlimited (Soal Berganti Tiap Sesi)</strong> — Bisa dicoba &amp; diulang sepuasnya kapan saja.</span>
                                 </li>
                                 <li class="d-flex align-items-start gap-2.5 p-2 rounded-3 border border-primary border-opacity-25" style="background: #f0f7ff;">
                                     <i class="fe fe-star text-primary fs-5 mt-0.5"></i>

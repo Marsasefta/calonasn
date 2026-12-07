@@ -168,7 +168,7 @@
                         <ul class="list-unstyled d-flex flex-column gap-3 text-dark fw-medium mb-5">
                             <li class="d-flex align-items-start small p-2 bg-primary-soft rounded-3">
                                 <i class="bi bi-infinity text-primary me-2 mt-1 fs-5"></i>
-                                <span class="text-primary"><strong>Tryout Coba Berkali-kali (Unlimited)</strong> — Latihan sepuasnya kapan saja</span>
+                                <span class="text-primary"><strong>Akses Tryout Unlimited (Soal Berganti Tiap Sesi)</strong> — Bisa dicoba &amp; diulang sepuasnya kapan saja.</span>
                             </li>
                             <li class="d-flex align-items-start small p-2 bg-primary-soft rounded-3">
                                 <i class="bi bi-book-half text-primary me-2 mt-1 fs-5"></i>
