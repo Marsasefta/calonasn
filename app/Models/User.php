@@ -112,7 +112,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Ambil data promo pendaftar baru (berakhir 2 jam setelah waktu daftar).
+     * Ambil data promo pendaftar baru (berakhir 1 jam setelah waktu daftar).
      */
     public function newMemberPromo(): ?array
     {
@@ -133,7 +133,7 @@ class User extends Authenticatable
 
         $tz = config('app.timezone', 'Asia/Jakarta');
         $registeredAt = $this->created_at->copy()->timezone($tz);
-        $expiresAt = $registeredAt->copy()->addHours(2);
+        $expiresAt = $registeredAt->copy()->addHour();
 
         $now = now($tz);
         $remainingSeconds = (int) $now->diffInSeconds($expiresAt, false);

@@ -10,7 +10,7 @@
         $hargaMandiriPromo = max(0, 20000 - $discAmount);
         $hargaLengkapPromo = max(0, 49000 - $discAmount);
         $remainingSec = (int) ($promo24h['remaining_seconds'] ?? 0);
-        $progressPct = min(100, max(3, (int) round(($remainingSec / 7200) * 100)));
+        $progressPct = min(100, max(3, (int) round(($remainingSec / 3600) * 100)));
         $isUrgent = $remainingSec <= 1800;
     @endphp
     <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden promo-24h-banner {{ $isUrgent ? 'promo-urgent-border' : '' }}"
@@ -28,7 +28,7 @@
                         </span>
                     </div>
                     <h5 class="fw-bold mb-1" style="color: #0f172a !important;">
-                        Diskon Rp {{ number_format($discAmount, 0, ',', '.') }} Berakhir {{ $promo24h['deadline_label'] ?? 'dalam 2 Jam' }}!
+                        Diskon Rp {{ number_format($discAmount, 0, ',', '.') }} Berakhir {{ $promo24h['deadline_label'] ?? 'dalam 1 Jam' }}!
                     </h5>
                     <p class="small mb-2" style="color: #334155 !important;">
                         Tryout Mandiri jadi <strong style="color: #0f172a !important;">Rp {{ number_format($hargaMandiriPromo, 0, ',', '.') }}</strong> <span class="text-decoration-line-through" style="color: #64748b !important;">Rp 20.000</span>
