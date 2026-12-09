@@ -81,7 +81,7 @@
                                 </div>
 
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span class="text-muted">Kode Unik:</span>
+                                    <span class="text-muted">Kode Unik <small class="text-muted">(verifikasi otomatis)</small>:</span>
                                     <span class="fw-bold">+ Rp {{ number_format($uniqueCode, 0, ',', '.') }}</span>
                                 </div>
 
@@ -95,15 +95,15 @@
                                 </div>
                             </div>
 
-                            <!-- <h5 class="mb-3 fw-bold mt-4">Metode Pembayaran</h5> -->
-                            <!-- <div class="border rounded p-3 mb-4 d-flex align-items-center bg-light">
+                            <h5 class="mb-3 fw-bold mt-4">Metode Pembayaran</h5>
+                            <div class="border rounded p-3 mb-4 d-flex align-items-center bg-light">
                                 <i class="bi bi-qr-code-scan text-success fs-2 me-3"></i>
                                 <div>
                                     <h5 class="mb-0 fw-bold">QRIS (Semua Pembayaran)</h5>
-                                    <small class="text-muted">Mendukung Gopay, OVO, Dana, LinkAja, ShopeePay, dan
+                                    <small class="text-muted">Mendukung GoPay, OVO, Dana, LinkAja, ShopeePay, dan
                                         M-Banking.</small>
                                 </div>
-                            </div> -->
+                            </div>
 
                             <form action="{{ route('checkout.automatic') }}" method="POST">
                                 @csrf
@@ -117,6 +117,10 @@
                                         Lanjutkan Pembayaran <i class="fe fe-arrow-right ms-2"></i>
                                     </button>
                                 </div>
+                                <p class="text-center text-muted small mt-3 mb-0">
+                                    <i class="bi bi-shield-lock-fill text-success me-1"></i>
+                                    Pembayaran aman via QRIS &bull; Akses langsung aktif otomatis
+                                </p>
                             </form>
 
                         </div>
