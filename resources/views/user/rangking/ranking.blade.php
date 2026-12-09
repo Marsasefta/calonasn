@@ -18,11 +18,22 @@
         <div class="container mb-4">
             <!-- Header Halaman -->
             <div class="row align-items-center mb-4">
-                <div class="col-md-8 col-12 mb-2 mb-md-0">
+                <div class="col-md-7 col-12 mb-2 mb-md-0">
                     <h1 class="h2 mb-1 fw-bold text-dark"><i class="fe fe-award text-warning me-2"></i>Peringkat Nasional CAT CPNS</h1>
-                    <p class="text-muted small mb-0">Leaderboard resmi sesuai standar penilaian & urutan kelulusan BKN (TKP &gt; TIU &gt; TWK).</p>
+                    <p class="text-muted small mb-1">Leaderboard resmi sesuai standar penilaian &amp; urutan kelulusan BKN (TKP &gt; TIU &gt; TWK).</p>
+                    <span class="badge bg-light text-dark border small fw-semibold">
+                        <i class="fe fe-calendar me-1 text-primary"></i> Periode: {{ $periodLabel ?? 'Minggu Ini' }}
+                    </span>
                 </div>
-                <div class="col-md-4 col-12 text-md-end text-start">
+                <div class="col-md-5 col-12 text-md-end text-start d-flex flex-column align-items-md-end gap-2">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Filter rentang peringkat">
+                        @foreach (['week' => 'Minggu Ini', 'month' => 'Bulan Ini', 'all' => 'Semua Waktu'] as $key => $label)
+                            <a href="{{ route('ranking', ['period' => $key]) }}"
+                               class="btn {{ ($period ?? 'week') === $key ? 'btn-primary' : 'btn-outline-secondary' }}">
+                                {{ $label }}
+                            </a>
+                        @endforeach
+                    </div>
                     <span class="badge bg-primary-soft text-primary px-3 py-2 rounded-pill fw-bold border border-primary-subtle" style="font-size: 0.82rem;">
                         <i class="fe fe-users me-1"></i> {{ $totalParticipants }} Peserta Berpartisipasi
                     </span>
@@ -78,68 +89,11 @@
             @endif
 
             <!-- 3 Podium Juara Teratas -->
-            @php
-                $topRankings = array_slice($rankings, 0, 3);
-            @endphp
-            <div class="row g-3 mb-4">
-                @foreach ($topRankings as $index => $item)
-                    @php
-                        $isFirst = $index === 0;
-                        $isSecond = $index === 1;
-                        $isThird = $index === 2;
-                    @endphp
-                    <div class="col-md-4 col-12">
-                        <div class="card h-100 rounded-4 {{ $isFirst ? 'border-primary border-2 shadow' : 'border-0 shadow-sm bg-white' }} text-center">
-                            <div class="card-body p-3 p-md-4 d-flex flex-column justify-content-between">
-                                <div>
-                                    <div class="display-5 mb-2">{{ $isFirst ? '🥇' : ($isSecond ? '🥈' : '🥉') }}</div>
-                                    <h5 class="mb-1 text-dark {{ $isFirst ? 'fw-bold' : 'fw-semibold' }}">{{ $item['name'] }}</h5>
-                                    <div class="mb-2">
-                                        <span class="fs-4 fw-bolder text-primary">{{ $item['total'] }}</span>
-                                        <span class="text-muted small">Poin</span>
-                                    </div>
-                                    <div class="d-flex justify-content-center gap-2 small text-muted mb-3" style="font-size: 0.76rem;">
-                                        <span>TWK: <strong>{{ $item['twk'] }}</strong></span>
-                                        <span>•</span>
-                                        <span>TIU: <strong>{{ $item['tiu'] }}</strong></span>
-                                        <span>•</span>
-                                        <span>TKP: <strong>{{ $item['tkp'] }}</strong></span>
-                                    </div>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-center gap-1.5 flex-wrap">
-                                    @if ($isFirst)
-                                        <span class="badge bg-warning text-dark px-2.5 py-1 rounded-pill fw-bold small">Juara 1</span>
-                                    @elseif ($isSecond)
-                                        <span class="badge bg-secondary text-white px-2.5 py-1 rounded-pill fw-bold small">Peringkat 2</span>
-                                    @else
-                                        <span class="badge text-white px-2.5 py-1 rounded-pill fw-bold small" style="background-color: #cd7f32;">Peringkat 3</span>
-                                    @endif
-
-                                    @if ($item['is_passed'])
-                                        <span class="badge bg-success-subtle text-success border border-success rounded-pill px-2 py-1 small fw-bold">Lolos PG</span>
-                                    @else
-                                        <span class="badge bg-danger-subtle text-danger border border-danger rounded-pill px-2 py-1 small fw-bold">Belum PG</span>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-                @if (count($topRankings) === 0)
-                    <div class="col-12">
-                        <div class="alert alert-light border shadow-sm text-center py-4 mb-0 rounded-4">
-                            <i class="fe fe-inbox fs-2 text-muted d-block mb-2"></i>
-                            <span class="text-muted">Belum ada peserta yang menyelesaikan simulasi tryout ini.</span>
-                        </div>
-                    </div>
-                @endif
-            </div>
-
             <!-- Tabel Peringkat Lengkap -->
             <div class="row">
                 <div class="col-12">
                     <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white">
-                        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+                        <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <h5 class="mb-0 fw-bold text-dark"><i class="fe fe-list text-primary me-2"></i>Daftar Peringkat Lengkap</h5>
                             <span class="text-muted small">Passing Grade: TWK 65 | TIU 80 | TKP 166</span>
                         </div>

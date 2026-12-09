@@ -8,13 +8,32 @@ class RankingController extends Controller
 {
     public function index()
     {
+        $period = request('period', 'week');
+        if (!in_array($period, ['week', 'month', 'all'], true)) {
+            $period = 'week';
+        }
+
         // 1. Ambil sesi ujian yang sudah selesai, diurutkan sesuai Standar BKN:
         // Prioritas: Total Skor DESC -> Skor TKP DESC -> Skor TIU DESC -> Skor TWK DESC
-        $sessions = ExamSession::with('user')
+        $sessionsQuery = ExamSession::with('user')
             ->ranked()
             ->where('score_twk', '>', 0)
             ->where('score_tiu', '>', 0)
-            ->where('score_tkp', '>', 0)
+            ->where('score_tkp', '>', 0);
+
+        if ($period === 'week') {
+            $start = now()->startOfWeek();
+            $end = now()->endOfWeek();
+            $sessionsQuery->where('end_time', '>=', $start);
+            $periodLabel = 'Minggu Ini (' . $start->format('d M') . ' – ' . $end->format('d M Y') . ')';
+        } elseif ($period === 'month') {
+            $sessionsQuery->where('end_time', '>=', now()->startOfMonth());
+            $periodLabel = 'Bulan Ini (' . now()->format('F Y') . ')';
+        } else {
+            $periodLabel = 'Semua Waktu';
+        }
+
+        $sessions = $sessionsQuery
             ->orderByDesc('total_score')
             ->orderByDesc('score_tkp')
             ->orderByDesc('score_tiu')
@@ -62,6 +81,6 @@ class RankingController extends Controller
         $myRank = collect($rankings)->firstWhere('user_id', $myUserId);
         $totalParticipants = count($rankings);
 
-        return view('user.rangking.ranking', compact('rankings', 'myRank', 'totalParticipants'));
+        return view('user.rangking.ranking', compact('rankings', 'myRank', 'totalParticipants', 'period', 'periodLabel'));
     }
 }
