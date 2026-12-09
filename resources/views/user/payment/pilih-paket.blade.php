@@ -30,11 +30,6 @@
 
             @include('partials.promo-24h-banner', ['showCta' => false, 'promo24h' => $promo24h ?? null])
 
-            <div class="alert alert-primary d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <span><i class="fe fe-gift me-1" aria-hidden="true"></i> Dapatkan <strong>pulsa atau saldo e-wallet Rp50.000</strong> setiap 5 teman membeli Paket Premium lewat link referral kamu.</span>
-                <a class="alert-link" href="{{ route('referral.index') }}">Lihat Referral &amp; Bonus</a>
-            </div>
-
             <div id="daftar-paket" class="row g-4 justify-content-center align-items-stretch">
 
                 <!-- PAKET 1: TRYOUT MANDIRI -->
