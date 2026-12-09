@@ -26,6 +26,9 @@
                     @php
                         $promo24h = $promo24h ?? (auth()->check() ? auth()->user()->newMemberPromo() : null);
                         $originalPrice = (int) ($tryout->price ?? 50000);
+                        $autoPromoId = $promo24h['promo_id'] ?? '';
+                        $autoDiscount = $promo24h ? min($originalPrice, (int) ($promo24h['discount_amount'] ?? 0)) : 0;
+                        $initialTotal = max(0, $originalPrice - $autoDiscount) + $uniqueCode;
                     @endphp
 
                     @include('partials.promo-24h-banner', ['showCta' => false, 'compact' => true, 'promo24h' => $promo24h])
@@ -62,10 +65,14 @@
                                 <label class="form-label fw-bold">Punya Kode Promo?</label>
                                 <div class="input-group">
                                     <input type="text" id="promo_code_input" class="form-control text-uppercase"
-                                        placeholder="Masukkan kode promo..." value="{{ session('checkout_promo_code') }}">
+                                        placeholder="Masukkan kode promo..." value="{{ session('checkout_promo_code', $promo24h['code'] ?? '') }}">
                                     <button class="btn btn-dark" type="button" id="btn-apply-promo">Terapkan</button>
                                 </div>
-                                <small id="promo-message" class="d-block mt-2 fw-bold"></small>
+                                <small id="promo-message" class="d-block mt-2 fw-bold">
+                                    @if ($promo24h)
+                                        <span class="text-success"><i class="fe fe-check-circle"></i> Promo pendaftar baru {{ $promo24h['code'] }} diterapkan otomatis!</span>
+                                    @endif
+                                </small>
                             </div>
 
                             <div class="mb-4 px-2">
@@ -75,9 +82,9 @@
                                         {{ number_format($originalPrice, 0, ',', '.') }}</span>
                                 </div>
 
-                                <div class="d-flex justify-content-between mb-2 text-success d-none" id="discount-row">
+                                <div class="d-flex justify-content-between mb-2 text-success {{ $autoDiscount > 0 ? '' : 'd-none' }}" id="discount-row">
                                     <span>Potongan Promo:</span>
-                                    <span class="fw-bold" id="discount-amount">- Rp 0</span>
+                                    <span class="fw-bold" id="discount-amount">- Rp {{ number_format($autoDiscount, 0, ',', '.') }}</span>
                                 </div>
 
                                 <div class="d-flex justify-content-between mb-2">
@@ -90,7 +97,7 @@
                                 <div class="d-flex justify-content-between fs-4">
                                     <span class="fw-bold">Total Bayar:</span>
                                     <span class="fw-bold text-primary" id="total-price">
-                                        Rp {{ number_format($originalPrice + $uniqueCode, 0, ',', '.') }}
+                                        Rp {{ number_format($initialTotal, 0, ',', '.') }}
                                     </span>
                                 </div>
                             </div>
@@ -121,8 +128,8 @@
                                 @csrf
                                 <input type="hidden" name="tryout_id" value="{{ $tryout->id ?? 1 }}">
 
-                                <input type="hidden" name="promo_code_id" id="hidden_promo_id" value="">
-                                <input type="hidden" name="quoted_total" id="quoted-total" value="{{ $originalPrice + $uniqueCode }}">
+                                <input type="hidden" name="promo_code_id" id="hidden_promo_id" value="{{ $autoPromoId }}">
+                                <input type="hidden" name="quoted_total" id="quoted-total" value="{{ $initialTotal }}">
 
                                 <div class="d-grid mt-4">
                                     <button type="submit" id="continue-payment" class="btn btn-primary btn-lg py-3 fw-bold">
