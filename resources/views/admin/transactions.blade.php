@@ -46,7 +46,7 @@
                     <div class="col-12 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                         <div>
                             <h1 class="mb-1 h2 fw-bold">Transaksi &amp; Pembayaran</h1>
-                            <p class="text-muted mb-0">Dipisah antara transaksi berbukti/selesai dan pesanan yang belum upload bukti agar mudah follow-up WA.</p>
+                            <p class="text-muted mb-0">Daftar transaksi dan status verifikasi pembayaran peserta.</p>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
                             <a href="{{ route('admin.whatsapp-blast.index') }}" class="btn btn-outline-success btn-sm fw-semibold">
@@ -70,13 +70,6 @@
                             @if ($needVerifyCount > 0)
                                 <span class="badge bg-info text-dark rounded-pill">{{ $needVerifyCount }} Cek Bukti</span>
                             @endif
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link d-flex align-items-center gap-2" id="tab-unpaid-btn"
-                                data-bs-toggle="tab" data-bs-target="#tab-unpaid" type="button" role="tab">
-                            <span>Belum Upload Bukti</span>
-                            <span class="badge bg-warning text-dark rounded-pill">{{ $unpaidNoProofTransactions->count() }}</span>
                         </button>
                     </li>
                 </ul>
