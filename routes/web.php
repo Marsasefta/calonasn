@@ -185,7 +185,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/konversi', function () {
-            return view('admin.conversion', \App\Services\ConversionFunnel::report());
+            return view('admin.conversion', \App\Services\ConversionFunnel::report(request('period', 'cohort_7d')));
         })->name('conversion.index');
         Route::get('/create-bank-soal', [BankSoalController::class, 'createBankSoal'])->name('create-bank-soal');
         Route::get('/list-bank-soal', [BankSoalController::class, 'listBankSoal'])->name('list-bank-soal');

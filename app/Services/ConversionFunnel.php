@@ -13,29 +13,56 @@ class ConversionFunnel
         'packages_viewed' => 'Lihat paket',
         'checkout_opened' => 'Buka checkout',
         'invoice_created' => 'Tagihan dibuat',
-        'proof_uploaded' => 'Bukti diunggah',
         'payment_succeeded' => 'Pembayaran berhasil',
     ];
 
-    public static function report(): array
+    public static function report(string $period = 'cohort_7d'): array
     {
-        $cohort = DB::table('conversion_events')
-            ->where('stage', 'registered')
-            ->where('occurred_at', '<=', now()->subDays(7));
+        $validPeriods = ['cohort_7d', 'today', 'last_7d', 'all'];
+        if (!in_array($period, $validPeriods, true)) {
+            $period = 'cohort_7d';
+        }
+
+        $cohort = DB::table('conversion_events')->where('stage', 'registered');
+
+        if ($period === 'cohort_7d') {
+            $cohort->where('occurred_at', '<=', now()->subDays(7));
+        } elseif ($period === 'today') {
+            $cohort->where('occurred_at', '>=', now()->startOfDay());
+        } elseif ($period === 'last_7d') {
+            $cohort->where('occurred_at', '>=', now()->subDays(7));
+        }
 
         $total = (clone $cohort)->count();
-        $counts = DB::query()->fromSub($cohort, 'registrations')
+
+        $eventsQuery = DB::query()->fromSub($cohort, 'registrations')
             ->join('conversion_events as events', 'events.user_id', '=', 'registrations.user_id')
-            ->whereColumn('events.occurred_at', '>=', 'registrations.occurred_at')
-            ->whereRaw('events.occurred_at < DATE_ADD(registrations.occurred_at, INTERVAL 7 DAY)')
+            ->whereColumn('events.occurred_at', '>=', 'registrations.occurred_at');
+
+        if ($period === 'cohort_7d') {
+            $eventsQuery->whereRaw('events.occurred_at < DATE_ADD(registrations.occurred_at, INTERVAL 7 DAY)');
+        }
+
+        $counts = $eventsQuery
             ->selectRaw('events.stage, COUNT(DISTINCT events.user_id) as users')
             ->groupBy('events.stage')
             ->pluck('users', 'events.stage');
 
         $rows = [];
+        $prevCount = null;
         foreach (self::STAGES as $stage => $label) {
-            $count = $counts->get($stage, 0);
-            $rows[] = [$label, $count, $total ? number_format(100 * $count / $total, 1) . '%' : '—'];
+            $count = (int) $counts->get($stage, 0);
+            $pctTotal = $total > 0 ? round(100 * $count / $total, 1) : null;
+            $pctPrev = ($prevCount !== null && $prevCount > 0) ? round(100 * $count / $prevCount, 1) : null;
+
+            $rows[] = [
+                'label' => $label,
+                'count' => $count,
+                'pct_total' => $pctTotal !== null ? number_format($pctTotal, 1) . '%' : '—',
+                'pct_num' => $pctTotal ?? 0,
+                'pct_prev' => $pctPrev !== null ? number_format($pctPrev, 1) . '%' : '—',
+            ];
+            $prevCount = $count;
         }
 
         $publicDemo = DB::table('conversion_events')
@@ -45,11 +72,19 @@ class ConversionFunnel
             ->groupBy('stage')
             ->pluck('sessions', 'stage');
 
+        $publicDemoStarted = (int) $publicDemo->get('public_demo_started', 0);
+        $publicDemoFinished = (int) $publicDemo->get('public_demo_finished', 0);
+        $publicDemoRate = $publicDemoStarted > 0
+            ? number_format(100 * $publicDemoFinished / $publicDemoStarted, 1) . '%'
+            : '—';
+
         return [
+            'period' => $period,
             'total' => $total,
             'rows' => $rows,
-            'publicDemoStarted' => (int) $publicDemo->get('public_demo_started', 0),
-            'publicDemoFinished' => (int) $publicDemo->get('public_demo_finished', 0),
+            'publicDemoStarted' => $publicDemoStarted,
+            'publicDemoFinished' => $publicDemoFinished,
+            'publicDemoRate' => $publicDemoRate,
         ];
     }
 

@@ -35,8 +35,6 @@
                 <a class="alert-link" href="{{ route('referral.index') }}">Lihat Referral &amp; Bonus</a>
             </div>
 
-            @include('partials.demo-question-preview')
-
             <div id="daftar-paket" class="row g-4 justify-content-center align-items-stretch">
 
                 <!-- PAKET 1: TRYOUT MANDIRI -->
