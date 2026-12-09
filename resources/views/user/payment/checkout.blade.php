@@ -24,14 +24,17 @@
             <div class="row">
                 <div class="col-12 col-md-8 offset-md-2">
                     @php
-                        $promo24h = $promo24h ?? (auth()->check() ? auth()->user()->newMemberPromo() : null);
+                        $isUpgradePackage = (int) ($tryout->id ?? 1) === 3;
+                        $promo24h = $isUpgradePackage ? null : ($promo24h ?? (auth()->check() ? auth()->user()->newMemberPromo() : null));
                         $originalPrice = (int) ($tryout->price ?? 50000);
                         $autoPromoId = $promo24h['promo_id'] ?? '';
                         $autoDiscount = $promo24h ? min($originalPrice, (int) ($promo24h['discount_amount'] ?? 0)) : 0;
                         $initialTotal = max(0, $originalPrice - $autoDiscount) + $uniqueCode;
                     @endphp
 
-                    @include('partials.promo-24h-banner', ['showCta' => false, 'compact' => true, 'promo24h' => $promo24h])
+                    @if (!$isUpgradePackage)
+                        @include('partials.promo-24h-banner', ['showCta' => false, 'compact' => true, 'promo24h' => $promo24h])
+                    @endif
 
                     <div class="card mb-4 shadow-sm border-0">
                         <div class="card-body d-flex justify-content-between align-items-center py-4">
@@ -61,19 +64,21 @@
                                 <div class="alert alert-info" role="status">{{ session('checkout_notice') }}</div>
                             @endif
 
-                            <div class="mb-4 p-3 bg-light rounded border">
-                                <label class="form-label fw-bold">Punya Kode Promo?</label>
-                                <div class="input-group">
-                                    <input type="text" id="promo_code_input" class="form-control text-uppercase"
-                                        placeholder="Masukkan kode promo..." value="{{ session('checkout_promo_code', $promo24h['code'] ?? '') }}">
-                                    <button class="btn btn-dark" type="button" id="btn-apply-promo">Terapkan</button>
+                            @if (!$isUpgradePackage)
+                                <div class="mb-4 p-3 bg-light rounded border">
+                                    <label class="form-label fw-bold">Punya Kode Promo?</label>
+                                    <div class="input-group">
+                                        <input type="text" id="promo_code_input" class="form-control text-uppercase"
+                                            placeholder="Masukkan kode promo..." value="{{ session('checkout_promo_code', $promo24h['code'] ?? '') }}">
+                                        <button class="btn btn-dark" type="button" id="btn-apply-promo">Terapkan</button>
+                                    </div>
+                                    <small id="promo-message" class="d-block mt-2 fw-bold">
+                                        @if ($promo24h)
+                                            <span class="text-success"><i class="fe fe-check-circle"></i> Promo pendaftar baru {{ $promo24h['code'] }} diterapkan otomatis!</span>
+                                        @endif
+                                    </small>
                                 </div>
-                                <small id="promo-message" class="d-block mt-2 fw-bold">
-                                    @if ($promo24h)
-                                        <span class="text-success"><i class="fe fe-check-circle"></i> Promo pendaftar baru {{ $promo24h['code'] }} diterapkan otomatis!</span>
-                                    @endif
-                                </small>
-                            </div>
+                            @endif
 
                             <div class="mb-4 px-2">
                                 <div class="d-flex justify-content-between mb-2">
@@ -160,7 +165,7 @@
 
 
     <script>
-        document.getElementById('btn-apply-promo').addEventListener('click', function() {
+        document.getElementById('btn-apply-promo')?.addEventListener('click', function() {
             let codeInput = document.getElementById('promo_code_input');
             let code = codeInput.value.trim();
             let messageEl = document.getElementById('promo-message');

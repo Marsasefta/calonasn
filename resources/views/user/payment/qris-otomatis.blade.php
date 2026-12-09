@@ -208,6 +208,21 @@
 
                             </div>
 
+                            @if ($hasActiveQris)
+                                <div class="alert alert-light border rounded-4 p-3 text-start small mb-3">
+                                    <div class="d-flex align-items-center gap-2 mb-1 fw-bold text-primary">
+                                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                        <span>Menunggu Pembayaran Otomatis</span>
+                                    </div>
+                                    <p class="text-muted mb-2">
+                                        Setelah menyelesaikan pembayaran QRIS di e-Wallet atau m-Banking, halaman ini akan otomatis berpindah ke halaman sukses.
+                                    </p>
+                                    <a href="{{ url()->current() }}" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">
+                                        <i class="fe fe-refresh-cw me-1"></i> Saya Sudah Bayar / Cek Status
+                                    </a>
+                                </div>
+                            @endif
+
                             @unless ($hasActiveQris)
                                 @if (session('goqris_error'))
                                     <p class="alert alert-warning">{{ session('goqris_error') }}</p>
