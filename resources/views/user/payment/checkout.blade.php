@@ -105,6 +105,18 @@
                                 </div>
                             </div>
 
+                            @if (($tryout->id ?? 1) == 1)
+                                <div class="alert alert-primary border border-primary border-opacity-25 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                                    <div class="small">
+                                        <strong class="d-block text-primary"><i class="bi bi-stars me-1"></i>Mau Tryout Unlimited + Full Materi?</strong>
+                                        <span class="text-muted">Coba berkali-kali sepuasnya &amp; buka semua bab TWK, TIU, TKP.</span>
+                                    </div>
+                                    <a href="{{ route('checkout', 2) }}" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold">
+                                        Pindah ke Paket Lengkap <i class="fe fe-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
+                            @endif
+
                             <form action="{{ route('checkout.automatic') }}" method="POST">
                                 @csrf
                                 <input type="hidden" name="tryout_id" value="{{ $tryout->id ?? 1 }}">
@@ -113,8 +125,8 @@
                                 <input type="hidden" name="quoted_total" id="quoted-total" value="{{ $originalPrice + $uniqueCode }}">
 
                                 <div class="d-grid mt-4">
-                                    <button type="submit" id="continue-payment" class="btn btn-primary btn-lg py-3">
-                                        Lanjutkan Pembayaran <i class="fe fe-arrow-right ms-2"></i>
+                                    <button type="submit" id="continue-payment" class="btn btn-primary btn-lg py-3 fw-bold">
+                                        Bayar Sekarang via QRIS <i class="fe fe-arrow-right ms-2"></i>
                                     </button>
                                 </div>
                                 <p class="text-center text-muted small mt-3 mb-0">
