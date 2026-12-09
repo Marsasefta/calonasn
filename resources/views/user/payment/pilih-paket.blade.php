@@ -49,7 +49,7 @@
                                     $hargaPromo = max(0, $hargaPaket - (int) ($promo24h['discount_amount'] ?? 0));
                                 @endphp
                                 <p class="display-5 fw-bolder text-dark mb-0">
-                                    Rp {{ number_format($hargaPromo, 0, ',', '.') }} <span class="fs-6 text-muted fw-normal">/selamanya</span>
+                                    Rp {{ number_format($hargaPromo, 0, ',', '.') }} <span class="fs-6 text-muted fw-normal">/sekali bayar</span>
                                 </p>
                                 @if (!empty($promo24h))
                                     <p class="small fw-semibold mb-1">Pakai kode {{ $promo24h['code'] }} di checkout</p>
@@ -173,7 +173,7 @@
                             </li>
                             <li class="d-flex align-items-start small">
                                 <i class="bi bi-check-circle-fill text-primary me-2 mt-1"></i>
-                                <span>Trik Rahasia Jawab Cepat & Pembahasan Mendalam</span>
+                                <span>Kunci Jawaban &amp; Pembahasan Soal Lengkap</span>
                             </li>
                             <li class="d-flex align-items-start small">
                                 <i class="bi bi-check-circle-fill text-primary me-2 mt-1"></i>
@@ -236,7 +236,7 @@
                                         <h6 class="fw-bold text-dark mb-1">
                                             <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Kapan akses premium aktif?
                                         </h6>
-                                        <p class="text-muted small mb-0">Akses premium aktif secara <strong>real-time</strong> begitu pembayaran QRIS &amp; bukti transfer terverifikasi.</p>
+                                        <p class="text-muted small mb-0">Akses premium aktif secara <strong>real-time</strong> begitu pembayaran QRIS Anda berhasil terkonfirmasi otomatis.</p>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
