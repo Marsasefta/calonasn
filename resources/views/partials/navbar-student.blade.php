@@ -101,7 +101,7 @@
                                     </div>
                                     @if (!$hasFullMateriNav)
                                         <span class="badge bg-warning text-dark rounded-pill shadow-sm"
-                                            style="font-size: 0.65rem;">FREE TRIAL</span>
+                                            style="font-size: 0.65rem;">TRIAL</span>
                                     @endif
                                 </div>
                             </a>

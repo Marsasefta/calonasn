@@ -26,11 +26,19 @@ class TelegramNotifier
                 . "• <b>Waktu:</b> " . now()->setTimezone('Asia/Jakarta')->format('d M Y H:i') . " WIB\n"
                 . "• <b>Total Peserta:</b> " . number_format($totalUsers, 0, ',', '.');
 
-            Http::timeout(5)->post("https://api.telegram.org/bot{$token}/sendMessage", [
+            $response = Http::timeout(10)->retry(2, 500, throw: false)->post("https://api.telegram.org/bot{$token}/sendMessage", [
                 'chat_id' => $chatId,
                 'text' => $text,
                 'parse_mode' => 'HTML',
             ]);
+
+            if ($response->failed()) {
+                Log::warning('Respons gagal dari Telegram peserta baru', [
+                    'user_id' => $user->id,
+                    'status' => $response->status(),
+                    'body' => $response->body(),
+                ]);
+            }
         } catch (\Throwable $e) {
             Log::warning('Gagal mengirim notifikasi Telegram peserta baru', [
                 'user_id' => $user->id,
@@ -61,11 +69,19 @@ class TelegramNotifier
                 . "• <b>Nomor Tujuan:</b> " . e($claim->phone) . "\n"
                 . "• <b>Jumlah Referral:</b> {$claim->referral_count} pembeli";
 
-            Http::timeout(5)->post("https://api.telegram.org/bot{$token}/sendMessage", [
+            $response = Http::timeout(10)->retry(2, 500, throw: false)->post("https://api.telegram.org/bot{$token}/sendMessage", [
                 'chat_id' => $chatId,
                 'text' => $text,
                 'parse_mode' => 'HTML',
             ]);
+
+            if ($response->failed()) {
+                Log::warning('Respons gagal dari Telegram peserta baru', [
+                    'user_id' => $user->id,
+                    'status' => $response->status(),
+                    'body' => $response->body(),
+                ]);
+            }
         } catch (\Throwable $e) {
             Log::warning('Gagal mengirim notifikasi Telegram klaim referral', [
                 'claim_id' => $claim->id,
