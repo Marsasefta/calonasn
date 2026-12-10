@@ -108,7 +108,7 @@ class TransactionController extends Controller
             return redirect()->route('payment.qris', $pendingTx->invoice_number);
         }
 
-        $promo = isset($data['promo_code_id'])
+        $promo = ($tryoutId !== 3 && isset($data['promo_code_id']))
             ? PromoCode::whereKey($data['promo_code_id'])->where('status', 'aktif')->first()
             : null;
         $discount = (int) ($promo?->discount_amount ?? 0);

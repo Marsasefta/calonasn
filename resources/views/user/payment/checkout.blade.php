@@ -65,19 +65,21 @@
                             @endif
 
                             @if (!$isUpgradePackage)
-                                <div class="mb-4 p-3 bg-light rounded border">
-                                    <label class="form-label fw-bold">Punya Kode Promo?</label>
-                                    <div class="input-group">
-                                        <input type="text" id="promo_code_input" class="form-control text-uppercase"
-                                            placeholder="Masukkan kode promo..." value="{{ session('checkout_promo_code', $promo24h['code'] ?? '') }}">
-                                        <button class="btn btn-dark" type="button" id="btn-apply-promo">Terapkan</button>
+                                @if (!$isUpgradePackage)
+                                    <div class="mb-4 p-3 bg-light rounded border">
+                                        <label class="form-label fw-bold">Punya Kode Promo?</label>
+                                        <div class="input-group">
+                                            <input type="text" id="promo_code_input" class="form-control text-uppercase"
+                                                placeholder="Masukkan kode promo..." value="{{ session('checkout_promo_code', $promo24h['code'] ?? '') }}">
+                                            <button class="btn btn-dark" type="button" id="btn-apply-promo">Terapkan</button>
+                                        </div>
+                                        <small id="promo-message" class="d-block mt-2 fw-bold">
+                                            @if ($promo24h)
+                                                <span class="text-success"><i class="fe fe-check-circle"></i> Promo pendaftar baru {{ $promo24h['code'] }} diterapkan otomatis!</span>
+                                            @endif
+                                        </small>
                                     </div>
-                                    <small id="promo-message" class="d-block mt-2 fw-bold">
-                                        @if ($promo24h)
-                                            <span class="text-success"><i class="fe fe-check-circle"></i> Promo pendaftar baru {{ $promo24h['code'] }} diterapkan otomatis!</span>
-                                        @endif
-                                    </small>
-                                </div>
+                                @endif
                             @endif
 
                             <div class="mb-4 px-2">
