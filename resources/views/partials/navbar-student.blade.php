@@ -65,6 +65,8 @@
                     $userNav = auth()->user();
                     $hasFullMateriNav = false;
                     $hasAnyPaidNav = false;
+                    $hasPaket2Nav = false;
+                    $hasPaket3Nav = false;
                     if ($userNav) {
                         $paidTryoutIds = \App\Models\Transaction::where('user_id', $userNav->id)
                             ->whereRaw('LOWER(status) = ?', ['success'])
@@ -90,12 +92,12 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->is('materi*') ? 'active' : '' }}"
+                            <a class="nav-link {{ request()->is('materi*') || request()->routeIs('tips.*') ? 'active' : '' }}"
                                 href="{{ url('/materi-belajar') }}">
                                 <div class="d-flex align-items-center justify-content-between w-100">
                                     <div class="d-flex align-items-center">
                                         <i class="fe fe-book-open nav-icon me-2"></i>
-                                        <span class="nav-link-text">Materi Belajar</span>
+                                        <span class="nav-link-text">Materi &amp; Tips Trik</span>
                                     </div>
                                     @if (!$hasFullMateriNav)
                                         <span class="badge bg-warning text-dark rounded-pill shadow-sm"
@@ -113,19 +115,23 @@
                                     <span class="badge bg-primary text-white rounded-pill" style="font-size: 0.65rem;">CAT</span>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('demo.*') ? 'active' : '' }}"
-                                    href="{{ route('demo.index') }}">
-                                    <i class="fe fe-unlock nav-icon"></i> Ujicoba Gratis
-                                </a>
-                            </li>
+                            @if (!$hasFullMateriNav)
+                                <li class="nav-item">
+                                    <a class="nav-link {{ request()->routeIs('demo.*') ? 'active' : '' }}"
+                                        href="{{ route('demo.index') }}">
+                                        <i class="fe fe-unlock nav-icon"></i> Ujicoba Gratis
+                                    </a>
+                                </li>
+                            @endif
                         @else
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('demo.*') ? 'active' : '' }}"
-                                    href="{{ route('demo.index') }}">
-                                    <i class="fe fe-unlock nav-icon"></i> Ujicoba Gratis
-                                </a>
-                            </li>
+                            @if (!$hasFullMateriNav)
+                                <li class="nav-item">
+                                    <a class="nav-link {{ request()->routeIs('demo.*') ? 'active' : '' }}"
+                                        href="{{ route('demo.index') }}">
+                                        <i class="fe fe-unlock nav-icon"></i> Ujicoba Gratis
+                                    </a>
+                                </li>
+                            @endif
                             <li class="nav-item my-1">
                                 <a class="nav-link fw-bold d-flex align-items-center justify-content-between {{ request()->routeIs('ujian.*') ? 'active' : '' }}"
                                     href="{{ route('ujian.persiapan', 1) }}"

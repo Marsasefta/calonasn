@@ -164,6 +164,25 @@ class User extends Authenticatable
     }
 
     /**
+     * Cek apakah user memiliki akses penuh ke Tips & Trik Premium.
+     */
+    public function hasPremiumTipsAccess(): bool
+    {
+        if ($this->isAdmin() || $this->is_premium) {
+            return true;
+        }
+
+        $paidTryoutIds = $this->transactions()
+            ->whereRaw('LOWER(status) = ?', ['success'])
+            ->pluck('tryout_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        return in_array(2, $paidTryoutIds, true)
+            || (in_array(1, $paidTryoutIds, true) && in_array(3, $paidTryoutIds, true));
+    }
+
+    /**
      * Normalisasi nomor WhatsApp ke awalan '62' (wa.me) atau '0' (lokal/Fonnte).
      */
     public static function normalizeWhatsappNumber(?string $phone, string $prefix = '62'): ?string

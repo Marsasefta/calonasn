@@ -13,6 +13,8 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\PromoCodeController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\MateriController;
+use App\Http\Controllers\TipsTrikController;
+use App\Http\Controllers\Admin\AdminTipsController;
 
 use App\Models\Post;
 use App\Models\LearningCategory;
@@ -126,6 +128,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Halaman ranking
     Route::get('/ranking', [RankingController::class, 'index'])->name('ranking');
 
+    // Tips & Trik (CAT Quick Mastery)
+    Route::get('/tips-trik', [TipsTrikController::class, 'index'])->name('tips.index');
+    Route::get('/tips-trik/{slug}', [TipsTrikController::class, 'show'])->name('tips.show');
+    Route::post('/tips-trik/{slug}/challenge', [TipsTrikController::class, 'submitChallenge'])->name('tips.challenge');
+
     // Demo tryout
     Route::get('/demo', [DemoController::class, 'index'])->name('demo.index');
     Route::get('/demo/ujian', [DemoController::class, 'start'])->name('demo.ujian');
@@ -187,6 +194,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/konversi', function () {
             return view('admin.conversion', \App\Services\ConversionFunnel::report(request('period', 'cohort_7d')));
         })->name('conversion.index');
+
+        // Admin CMS Tips & Trik
+        Route::get('/tips-trik', [AdminTipsController::class, 'index'])->name('tips.index');
+        Route::get('/tips-trik/create', [AdminTipsController::class, 'create'])->name('tips.create');
+        Route::post('/tips-trik', [AdminTipsController::class, 'store'])->name('tips.store');
+        Route::get('/tips-trik/{tip}/edit', [AdminTipsController::class, 'edit'])->name('tips.edit');
+        Route::put('/tips-trik/{tip}', [AdminTipsController::class, 'update'])->name('tips.update');
+        Route::patch('/tips-trik/{tip}/toggle-publish', [AdminTipsController::class, 'togglePublish'])->name('tips.toggle-publish');
+        Route::delete('/tips-trik/{tip}', [AdminTipsController::class, 'destroy'])->name('tips.destroy');
         Route::get('/create-bank-soal', [BankSoalController::class, 'createBankSoal'])->name('create-bank-soal');
         Route::get('/list-bank-soal', [BankSoalController::class, 'listBankSoal'])->name('list-bank-soal');
         Route::get('/list-bank-soal/export', [BankSoalController::class, 'exportBankSoal'])->name('list-bank-soal.export');

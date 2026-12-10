@@ -147,6 +147,35 @@
                 @endforeach
             </div>
 
+            {{-- Kartu Khusus Tips & Trik CAT --}}
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden" style="background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%); border: 1px solid rgba(37, 99, 235, 0.2) !important;">
+                        <div class="card-body p-3 p-md-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="rounded-3 bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 48px; height: 48px;">
+                                    <i class="fe fe-zap fs-4"></i>
+                                </div>
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                        <h5 class="fw-bold text-dark mb-0">Tips &amp; Trik CAT (Quick Mastery)</h5>
+                                        <span class="badge {{ $hasFullAccess ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-dark' }} rounded-pill px-2.5 py-1 small fw-bold">
+                                            {{ $hasFullAccess ? 'Premium Aktif' : '3 Preview Gratis' }}
+                                        </span>
+                                    </div>
+                                    <p class="text-muted small mb-0">
+                                        Pelajari strategi cepat pengerjaan soal TWK, TIU, TKP, PPPK &amp; Strategi CAT lengkap dengan contoh perbandingan dan Quick Challenge.
+                                    </p>
+                                </div>
+                            </div>
+                            <a href="{{ route('tips.index') }}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold text-nowrap">
+                                Buka Tips &amp; Trik <i class="fe fe-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             @if (!$hasFullAccess)
                 <div class="row mt-4">
                     <div class="col-12">

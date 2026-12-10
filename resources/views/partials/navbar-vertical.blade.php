@@ -59,6 +59,13 @@
         </li>
 
         <li class="nav-item">
+          <a class="nav-link rounded px-3 py-2.5 d-flex align-items-center {{ Request::routeIs('admin.tips.*') ? 'active' : '' }}" href="{{ route('admin.tips.index') }}">
+            <i class="fe fe-zap me-2.5"></i>
+            <span>Tips &amp; Trik</span>
+          </a>
+        </li>
+
+        <li class="nav-item">
           <a class="nav-link rounded px-3 py-2.5 d-flex align-items-center {{ Request::routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
             <i class="fe fe-layers me-2.5"></i>
             <span>Kategori Soal</span>
