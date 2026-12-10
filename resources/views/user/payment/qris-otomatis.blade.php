@@ -131,7 +131,8 @@
     @include('partials.navbar')
     @include('partials.navbar-student')
 
-    <div class="container py-5 mt-3">
+    <div class="db-content">
+        <div class="container py-3 py-md-4">
         <div class="row justify-content-center">
             <div class="col-lg-7 col-md-10">
 
@@ -305,6 +306,7 @@
                     <span class="text-muted small fw-medium">Transaksi Aman & Terverifikasi</span>
                 </div>
             </div>
+        </div>
         </div>
     </div>
 
