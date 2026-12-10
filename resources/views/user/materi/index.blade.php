@@ -172,12 +172,12 @@
                                 </div>
                                 <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-3 flex-shrink-0">
                                     <div class="text-sm-end">
-                                        @if (($upgradePriceNum ?? 49000) < ($upgradeNormalPriceNum ?? 49000))
+                                        @if (($upgradePriceNum ?? 54000) < ($upgradeNormalPriceNum ?? 54000))
                                             <span class="text-muted text-decoration-line-through small d-block">
                                                 Rp {{ number_format($upgradeNormalPriceNum, 0, ',', '.') }}
                                             </span>
                                         @endif
-                                        <span class="fs-3 fw-bolder text-primary lh-1">{{ $upgradePrice ?? 'Rp 49.000' }}</span>
+                                        <span class="fs-3 fw-bolder text-primary lh-1">{{ $upgradePrice ?? 'Rp 54.000' }}</span>
                                         <span class="small text-muted d-block">sekali bayar selamanya</span>
                                     </div>
                                     <a href="{{ $upgradeRoute ?? route('checkout', 2) }}"

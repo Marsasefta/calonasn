@@ -405,7 +405,7 @@
                                     <p class="text-muted small mb-2">
                                         Akses penuh seluruh bab TWK, TIU, TKP + Tryout CAT Unlimited.
                                     </p>
-                                    @if (($upgradePriceNum ?? 49000) < ($upgradeNormalPriceNum ?? 49000))
+                                    @if (($upgradePriceNum ?? 54000) < ($upgradeNormalPriceNum ?? 54000))
                                         <div class="p-2 rounded-3 bg-warning-subtle border border-warning mb-2">
                                             <span class="small text-muted text-decoration-line-through me-1">Rp {{ number_format($upgradeNormalPriceNum, 0, ',', '.') }}</span>
                                             <strong class="text-primary">{{ $upgradePrice }}</strong>
@@ -510,7 +510,7 @@
                     </div>
 
                     <div class="d-flex flex-column gap-2">
-                        @if (($upgradePriceNum ?? 49000) < ($upgradeNormalPriceNum ?? 49000))
+                        @if (($upgradePriceNum ?? 54000) < ($upgradeNormalPriceNum ?? 54000))
                             <div class="text-center small text-muted">
                                 Harga promo pendaftar baru:
                                 <span class="text-decoration-line-through">Rp {{ number_format($upgradeNormalPriceNum, 0, ',', '.') }}</span>
@@ -522,7 +522,7 @@
                         @endif
                         <a href="{{ $upgradeRoute ?? route('checkout', 2) }}" class="btn btn-primary rounded-pill py-2.5 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 hover-lift">
                             <i class="bi bi-unlock-fill"></i>
-                            <span>{{ $upgradeLabel ?? 'Buka Semua Akses (Rp 49.000)' }}</span>
+                            <span>{{ $upgradeLabel ?? 'Buka Semua Akses (Rp 54.000)' }}</span>
                         </a>
                         <button type="button" class="btn btn-outline-secondary rounded-pill py-2 fw-semibold" data-bs-dismiss="modal">
                             Nanti Saja

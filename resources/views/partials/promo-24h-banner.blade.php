@@ -6,9 +6,9 @@
 
 @if ($promo24h)
     @php
-        $discAmount = (int) ($promo24h['discount_amount'] ?? 7000);
-        $hargaMandiriPromo = max(0, 20000 - $discAmount);
-        $hargaLengkapPromo = max(0, 49000 - $discAmount);
+        $discAmount = (int) ($promo24h['discount_amount'] ?? 12000);
+        $hargaMandiriPromo = max(0, 25000 - $discAmount);
+        $hargaLengkapPromo = max(0, 54000 - $discAmount);
         $remainingSec = (int) ($promo24h['remaining_seconds'] ?? 0);
         $progressPct = min(100, max(3, (int) round(($remainingSec / 3600) * 100)));
         $isUrgent = $remainingSec <= 1800;
@@ -31,8 +31,8 @@
                         Diskon Rp {{ number_format($discAmount, 0, ',', '.') }} Berakhir {{ $promo24h['deadline_label'] ?? 'dalam 1 Jam' }}!
                     </h5>
                     <p class="small mb-2" style="color: #334155 !important;">
-                        Tryout Mandiri jadi <strong style="color: #0f172a !important;">Rp {{ number_format($hargaMandiriPromo, 0, ',', '.') }}</strong> <span class="text-decoration-line-through" style="color: #64748b !important;">Rp 20.000</span>
-                        &bull; Paket Super Lengkap (Unlimited + Full Materi) jadi <strong style="color: #1d4ed8 !important;">Rp {{ number_format($hargaLengkapPromo, 0, ',', '.') }}</strong> <span class="text-decoration-line-through" style="color: #64748b !important;">Rp 49.000</span>
+                        Tryout Mandiri jadi <strong style="color: #0f172a !important;">Rp {{ number_format($hargaMandiriPromo, 0, ',', '.') }}</strong> <span class="text-decoration-line-through" style="color: #64748b !important;">Rp 25.000</span>
+                        &bull; Paket Super Lengkap (Unlimited + Full Materi) jadi <strong style="color: #1d4ed8 !important;">Rp {{ number_format($hargaLengkapPromo, 0, ',', '.') }}</strong> <span class="text-decoration-line-through" style="color: #64748b !important;">Rp 54.000</span>
                     </p>
                     <div class="progress rounded-pill" style="height: 6px; background-color: rgba(15, 23, 42, 0.12) !important;">
                         <div class="progress-bar {{ $isUrgent ? 'bg-danger' : 'bg-warning' }} promo-24h-progress" role="progressbar" style="width: {{ $progressPct }}%; transition: width 0.5s ease;"></div>

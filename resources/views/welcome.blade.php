@@ -529,7 +529,7 @@
                                 </div>
                                 <div class="small">
                                     <span class="d-block text-dark fw-bold">Spesial Pendaftar Hari Ini (Berakhir 23:59 WIB):</span>
-                                    <span class="text-muted">Akses materi TWK, TIU, TKP <strong>GRATIS</strong> + Diskon Tryout Rp 7.000 pakai kode <strong>ASN2026</strong></span>
+                                    <span class="text-muted">Akses materi TWK, TIU, TKP <strong>GRATIS</strong> + Diskon Tryout Rp 12.000 pakai kode <strong>ASN2026</strong></span>
                                 </div>
                             </div>
 
@@ -759,7 +759,7 @@
                              onclick="copyPromoCode()" 
                              id="promoBanner" 
                              title="Klik untuk salin kode voucher">
-                            <span class="badge bg-success text-white rounded-pill px-2.5 py-1">HEMAT RP 7.000 • HARI INI</span>
+                            <span class="badge bg-success text-white rounded-pill px-2.5 py-1">HEMAT RP 12.000 • HARI INI</span>
                             <span class="small text-muted">Pendaftar hari ini gunakan kode: <strong class="text-dark font-monospace fs-6">ASN2026</strong></span>
                             <span id="copyPromoBtn" class="badge rounded-pill px-2 py-1 ms-1 small fw-bold" style="background: #f1f5f9; color: #059669 !important; border: 1px solid rgba(5, 150, 105, 0.3);">
                                 <i class="fe fe-copy me-1"></i>Salin
@@ -787,9 +787,9 @@
                                 <!-- Price Box -->
                                 <div class="mt-4 p-3 rounded-3 border border-light-subtle landing-soft-box">
                                     <div class="d-flex align-items-center gap-2 mb-1">
-                                        <span class="text-muted text-decoration-line-through small">Rp 20.000</span>
+                                        <span class="text-muted text-decoration-line-through small">Rp 25.000</span>
                                         <span class="badge bg-success text-white rounded-pill px-2.5 py-1 fw-bold shadow-xs" style="font-size: 0.72rem;">
-                                            Hemat Rp 7.000!
+                                            Hemat Rp 12.000!
                                         </span>
                                     </div>
                                     <div class="d-flex align-items-baseline gap-1">
@@ -873,9 +873,9 @@
                                 <!-- Price Box -->
                                 <div class="mt-4 p-3 rounded-3 border border-primary border-opacity-25 position-relative" style="background: rgba(239, 246, 255, 0.7);">
                                     <div class="d-flex align-items-center gap-2 mb-1">
-                                        <span class="text-muted text-decoration-line-through small">Rp 49.000</span>
+                                        <span class="text-muted text-decoration-line-through small">Rp 54.000</span>
                                         <span class="badge bg-primary text-white rounded-pill px-2.5 py-1 fw-bold shadow-xs" style="font-size: 0.72rem;">
-                                            Hemat Rp 7.000!
+                                            Hemat Rp 12.000!
                                         </span>
                                     </div>
                                     <div class="d-flex align-items-baseline gap-1">
@@ -1488,7 +1488,7 @@
                                         Tergantung paket yang Anda pilih:
                                         <ul class="mt-2 mb-2 ps-3">
                                             <li><strong class="text-dark">Paket Mandiri (Rp 13.000):</strong> Mendapatkan 1 kali pengerjaan simulasi ujian lengkap (110 soal). Pembahasan, skor, dan kunci jawaban dapat diakses kembali selamanya.</li>
-                                            <li><strong class="text-primary">Paket Super Lengkap (Rp 42.000 / Rp 49.000):</strong> Mendapatkan akses <strong class="text-primary">Unlimited Tryout</strong> — Anda bisa mengulang dan mengerjakan simulasi tryout berkali-kali sepuasnya tanpa harus membeli lagi, plus akses penuh ke ratusan modul materi belajar!</li>
+                                            <li><strong class="text-primary">Paket Super Lengkap (Rp 42.000 / Rp 54.000):</strong> Mendapatkan akses <strong class="text-primary">Unlimited Tryout</strong> — Anda bisa mengulang dan mengerjakan simulasi tryout berkali-kali sepuasnya tanpa harus membeli lagi, plus akses penuh ke ratusan modul materi belajar!</li>
                                         </ul>
                                         <div class="mt-2 p-3 rounded-3 bg-light border-start border-3 border-primary">
                                             <i class="fe fe-check-circle text-primary me-1"></i> Setelah selesai ujian, akses ke <strong>Skor, Analisis Passing Grade, Kunci Jawaban, dan Pembahasan Soal Lengkap</strong> terbuka <strong>selamanya</strong> untuk dipelajari ulang kapan pun kamu mau.
@@ -1524,7 +1524,7 @@
                                 </h2>
                                 <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
                                     <div class="accordion-body px-4 pb-4 pt-0 text-muted" style="line-height: 1.7;">
-                                        Kami mendukung pembayaran instan via <strong class="text-dark">QRIS</strong> standar Bank Indonesia yang kompatibel dengan seluruh aplikasi m-Banking (BCA, Mandiri, BRI, BNI, BSI) serta e-Wallet (GoPay, OVO, Dana, ShopeePay, LinkAja). Jangan lupa gunakan voucher <strong>ASN2026</strong> saat checkout untuk potongan langsung Rp 7.000!
+                                        Kami mendukung pembayaran instan via <strong class="text-dark">QRIS</strong> standar Bank Indonesia yang kompatibel dengan seluruh aplikasi m-Banking (BCA, Mandiri, BRI, BNI, BSI) serta e-Wallet (GoPay, OVO, Dana, ShopeePay, LinkAja). Jangan lupa gunakan voucher <strong>ASN2026</strong> saat checkout untuk potongan langsung Rp 12.000!
                                     </div>
                                 </div>
                             </div>
@@ -1617,7 +1617,7 @@
                              style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(52, 211, 153, 0.3);">
                             <i class="fe fe-tag text-success" style="color: #34d399 !important;"></i>
                             <span class="small" style="color: #a7f3d0 !important;">
-                                Diskon pendaftar baru Rp 7.000 (berakhir pukul 23:59 WIB): <strong class="text-white font-monospace">ASN2026</strong>
+                                Diskon pendaftar baru Rp 12.000 (berakhir pukul 23:59 WIB): <strong class="text-white font-monospace">ASN2026</strong>
                             </span>
                         </div>
                     </div>
@@ -1634,7 +1634,7 @@
                 <span class="d-block landing-mobile-label" style="font-size: 0.7rem; color: #64748b; font-weight: 500;">Tryout CAT 2026</span>
                 <div class="d-flex align-items-baseline gap-1.5 flex-wrap">
                     <span class="fw-bold landing-mobile-price" style="font-size: 0.95rem; color: #059669;">Mulai Rp 13rb</span>
-                    <span class="text-decoration-line-through" style="font-size: 0.7rem; color: #94a3b8;">Rp 20rb</span>
+                    <span class="text-decoration-line-through" style="font-size: 0.7rem; color: #94a3b8;">Rp 25rb</span>
                 </div>
             </div>
             <div class="d-flex align-items-center gap-1.5 flex-shrink-0">

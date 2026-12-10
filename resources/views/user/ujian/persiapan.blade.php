@@ -76,7 +76,7 @@
 
                                 @php
                                     $hargaUpgrade = (int) ($tryoutUpgrade->price ?? 29000);
-                                    $hargaUlang = (int) ($tryout->price ?? 20000);
+                                    $hargaUlang = (int) ($tryout->price ?? 25000);
                                 @endphp
 
                                 <div class="p-3 rounded-4 border border-primary border-2 bg-primary-soft text-start mb-3">
@@ -104,8 +104,8 @@
                     </div>
                 @else
                     @php
-                        $hargaMandiri = (int) ($tryoutMandiri->price ?? $tryout->price ?? 20000);
-                        $hargaLengkap = (int) ($tryoutLengkap->price ?? 49000);
+                        $hargaMandiri = (int) ($tryoutMandiri->price ?? $tryout->price ?? 25000);
+                        $hargaLengkap = (int) ($tryoutLengkap->price ?? 54000);
                         $diskon = !empty($promo24h) ? (int) $promo24h['discount_amount'] : 0;
                         $hargaMandiriAkhir = max(0, $hargaMandiri - $diskon);
                         $hargaLengkapAkhir = max(0, $hargaLengkap - $diskon);

@@ -81,8 +81,8 @@
         @php
             $isUnlocked = isset($access) && $access['status'] == 'unlocked';
             $topLeader = $topNational->first();
-            $hargaMandiri = (int) ($tryoutMandiri->price ?? 20000);
-            $hargaLengkap = (int) ($tryoutLengkap->price ?? 49000);
+            $hargaMandiri = (int) ($tryoutMandiri->price ?? 25000);
+            $hargaLengkap = (int) ($tryoutLengkap->price ?? 54000);
             $hargaUpgrade = (int) ($tryoutUpgrade->price ?? 29000);
             $diskonPromo = $promo24h ? (int) $promo24h['discount_amount'] : 0;
             $hargaMandiriAkhir = max(0, $hargaMandiri - $diskonPromo);

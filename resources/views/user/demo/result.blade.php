@@ -250,9 +250,9 @@
                                 <div class="mt-3 p-3 bg-primary-soft rounded-3 border border-primary border-opacity-25">
                                     @if ($promo24h)
                                         <div class="d-flex align-items-baseline gap-2">
-                                            <span class="text-decoration-line-through text-muted small">Rp 49.000</span>
+                                            <span class="text-decoration-line-through text-muted small">Rp 54.000</span>
                                             <h3 class="fw-bolder text-primary mb-0">Rp 42.000</h3>
-                                            <span class="badge bg-danger text-white rounded-pill small">Hemat Rp 7.000</span>
+                                            <span class="badge bg-danger text-white rounded-pill small">Hemat Rp 12.000</span>
                                         </div>
                                         <div class="mt-2 pt-2 border-top border-primary border-opacity-25 small text-primary fw-medium">
                                             <i class="bi bi-tag-fill me-1 text-warning"></i> Kupon <strong class="px-2 py-0.5 rounded border" style="background-color: #ffffff !important; color: #0f172a !important;">{{ $promo24h['code'] }}</strong> aktif s/d {{ $promo24h['deadline_label'] ?? '23:59 WIB' }}
@@ -260,7 +260,7 @@
                                     @else
                                         <div class="d-flex align-items-baseline gap-2">
                                             <span class="text-decoration-line-through text-muted small">Rp 149.000</span>
-                                            <h3 class="fw-bolder text-primary mb-0">Rp 49.000</h3>
+                                            <h3 class="fw-bolder text-primary mb-0">Rp 54.000</h3>
                                             <span class="small text-muted">/ selamanya</span>
                                         </div>
                                     @endif
@@ -325,9 +325,9 @@
                                 <div class="mt-3 p-3 bg-light rounded-3 border">
                                     @if ($promo24h)
                                         <div class="d-flex align-items-baseline gap-2">
-                                            <span class="text-decoration-line-through text-muted small">Rp 20.000</span>
+                                            <span class="text-decoration-line-through text-muted small">Rp 25.000</span>
                                             <h3 class="fw-bolder text-dark mb-0">Rp 13.000</h3>
-                                            <span class="badge bg-danger text-white rounded-pill small">Hemat Rp 7.000</span>
+                                            <span class="badge bg-danger text-white rounded-pill small">Hemat Rp 12.000</span>
                                         </div>
                                         <div class="mt-2 pt-2 border-top border-secondary border-opacity-25 small text-muted">
                                             <i class="bi bi-tag-fill me-1 text-success"></i> Kupon <strong class="px-2 py-0.5 rounded border" style="background-color: #ffffff !important; color: #0f172a !important;">{{ $promo24h['code'] }}</strong> aktif s/d {{ $promo24h['deadline_label'] ?? '23:59 WIB' }}
@@ -335,7 +335,7 @@
                                     @else
                                         <div class="d-flex align-items-baseline gap-2">
                                             <span class="text-decoration-line-through text-muted small">Rp 50.000</span>
-                                            <h3 class="fw-bolder text-dark mb-0">Rp 20.000</h3>
+                                            <h3 class="fw-bolder text-dark mb-0">Rp 25.000</h3>
                                             <span class="small text-muted">/ selamanya</span>
                                         </div>
                                     @endif

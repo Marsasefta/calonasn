@@ -415,8 +415,8 @@
                         $demoIsFull = in_array($demoPkgStatus, ['lengkap', 'manual'], true);
                         $demoHasMandiri = ($demoPkgStatus === 'tryout');
                         $demoShowPromo = ($demoPkgStatus === 'guest') || ($demoPromo !== null);
-                        $demoPriceLengkap = $demoShowPromo ? 'Rp 42.000' : 'Rp 49.000';
-                        $demoPriceMandiri = $demoShowPromo ? 'Rp 13.000' : 'Rp 20.000';
+                        $demoPriceLengkap = $demoShowPromo ? 'Rp 42.000' : 'Rp 54.000';
+                        $demoPriceMandiri = $demoShowPromo ? 'Rp 13.000' : 'Rp 25.000';
                     @endphp
 
                     @if (!$demoIsFull)
@@ -428,7 +428,7 @@
                                 <span class="fs-5 fw-bolder text-danger lh-1" id="demo-voucher-countdown" style="letter-spacing: 0.5px;">30:00</span>
                             </div>
                             <h5 class="fw-bolder mb-1" style="color: #0f172a !important;">
-                                Potongan Rp 7.000 Khusus Selesai Demo!
+                                Potongan Rp 12.000 Khusus Selesai Demo!
                             </h5>
                             <p class="small mb-3" style="color: #475569 !important;">
                                 Gunakan kode promo berikut saat checkout sebelum waktu habis:
@@ -456,7 +456,7 @@
                             style="background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 100%) !important; color: #0f172a !important;">
                             <span class="badge bg-primary rounded-pill px-2.5 py-1 fw-bold small mb-2" style="color: #ffffff !important;">UPGRADE KHUSUS PEMILIK TRYOUT MANDIRI</span>
                             <div class="d-flex align-items-baseline gap-2 my-1">
-                                <span class="text-decoration-line-through small" style="color: #64748b !important;">Rp 49.000</span>
+                                <span class="text-decoration-line-through small" style="color: #64748b !important;">Rp 54.000</span>
                                 <h3 class="fw-bolder mb-0 lh-1" style="color: #1d4ed8 !important;">Rp 29.000</h3>
                             </div>
                             <p class="small mb-3" style="color: #475569 !important;">Buka <strong>Tryout Unlimited</strong> + <strong>Full Semua Modul Materi</strong> cukup tambah Rp 29.000 sekali bayar.</p>
@@ -483,7 +483,7 @@
                             <!-- Harga & Kupon Diskon -->
                             <div class="d-flex align-items-baseline gap-2 my-1 flex-wrap">
                                 @if ($demoShowPromo)
-                                    <span class="text-decoration-line-through small" style="color: #64748b !important;">Rp 49.000</span>
+                                    <span class="text-decoration-line-through small" style="color: #64748b !important;">Rp 54.000</span>
                                     <h3 class="fw-bolder mb-0 lh-1" style="color: #1d4ed8 !important;">{{ $demoPriceLengkap }}</h3>
                                     <span class="badge border border-success rounded-pill px-2 py-0.5 small fw-bold" style="font-size: 0.7rem; background-color: #dcfce7 !important; color: #166534 !important;">
                                         Hemat Rp 7rb (Kupon: <strong>ASN2026</strong>)
@@ -556,7 +556,7 @@
                                 <div class="d-flex align-items-center gap-2 gap-sm-2.5 flex-shrink-0">
                                     <div class="text-end">
                                         @if ($demoShowPromo)
-                                            <span class="text-decoration-line-through d-block" style="font-size: 0.68rem; line-height: 1.2; color: #64748b !important;">Rp 20.000</span>
+                                            <span class="text-decoration-line-through d-block" style="font-size: 0.68rem; line-height: 1.2; color: #64748b !important;">Rp 25.000</span>
                                         @endif
                                         <span class="fw-bolder fs-5 lh-1" style="color: #0f172a !important;">{{ $demoPriceMandiri }}</span>
                                     </div>

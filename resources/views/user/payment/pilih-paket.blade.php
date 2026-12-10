@@ -45,7 +45,7 @@
 
                             <div class="mt-4 p-3 bg-light rounded-3 border">
                                 @php
-                                    $hargaPaket = (int) ($tryoutMandiri->price ?? 20000);
+                                    $hargaPaket = (int) ($tryoutMandiri->price ?? 25000);
                                     $hargaPromo = max(0, $hargaPaket - (int) ($promo24h['discount_amount'] ?? 0));
                                 @endphp
                                 <p class="display-5 fw-bolder text-dark mb-0">
@@ -132,7 +132,7 @@
                                     <!-- Opsi Upgrade (Paket 3) -->
                                     <div
                                         class="p-3 bg-warning-subtle rounded-3 border border-warning">
-                                        <p class="text-warning-emphasis small mb-1"><del class="opacity-75">Rp 49.000</del> • Biaya Khusus Upgrade:</p>
+                                        <p class="text-warning-emphasis small mb-1"><del class="opacity-75">Rp 54.000</del> • Biaya Khusus Upgrade:</p>
                                         <p class="display-5 fw-bolder text-dark mb-0">
                                             Rp 29.000 <span class="fs-6 text-muted fw-normal">/selamanya</span>
                                         </p>
@@ -143,7 +143,7 @@
                                 @else
                                     <div class="p-3 bg-primary-soft rounded-3 border border-primary border-opacity-25">
                                         @php
-                                            $hargaPaket = (int) ($tryoutLengkap->price ?? 49000);
+                                            $hargaPaket = (int) ($tryoutLengkap->price ?? 54000);
                                             $hargaPromo = max(0, $hargaPaket - (int) ($promo24h['discount_amount'] ?? 0));
                                         @endphp
                                         <p class="display-5 fw-bolder text-primary mb-0">

@@ -42,59 +42,7 @@
                 @endif
 
                 <div class="row">
-                    <div class="col-lg-6 col-12">
-                        <form action="{{ route('admin.store-tryout') }}" method="POST" class="needs-validation" novalidate>
-                            @csrf
-
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <div class="mb-3">
-                                        <label class="form-label">Nama Tryout</label>
-                                        <input type="text" name="title" value="{{ old('title') }}" class="form-control" placeholder="Masukkan nama tryout" required />
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Deskripsi</label>
-                                        <textarea name="description" class="form-control" rows="4" placeholder="Deskripsi singkat tryout">{{ old('description') }}</textarea>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Jadwal Tryout</label>
-                                        <input type="datetime-local" name="schedule_at" value="{{ old('schedule_at') }}" class="form-control" />
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Durasi (menit)</label>
-                                        <input type="number" name="duration_minutes" value="{{ old('duration_minutes') }}" class="form-control" placeholder="Durasi ujian dalam menit" min="1" />
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Harga Tryout</label>
-                                        <input type="number" name="price" value="{{ old('price', 0) }}" class="form-control" placeholder="Masukkan harga dalam rupiah" min="0" />
-                                    </div>
-
-                                    <div class="mb-3 form-check form-switch">
-                                        <input type="hidden" name="is_active" value="0">
-                                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" {{ old('is_active', '1') == '1' ? 'checked' : '' }}>
-                                        <label class="form-check-label" for="is_active">Aktifkan Tryout</label>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Status</label>
-                                        <select name="status" class="form-select" required>
-                                            <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>Draft</option>
-                                            <option value="active" {{ old('status') == 'active' ? 'selected' : '' }}>Active</option>
-                                            <option value="archived" {{ old('status') == 'archived' ? 'selected' : '' }}>Archived</option>
-                                        </select>
-                                    </div>
-
-                                    <button type="submit" class="btn btn-primary">Simpan Sesi Tryout</button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-
-                    <div class="col-lg-6 col-12">
+                    <div class="col-12">
                         <div class="card mb-4">
                             <div class="card-body">
                                 <h4 class="mb-3">Daftar Sesi Tryout</h4>
@@ -112,6 +60,7 @@
                                                     <th>Harga</th>
                                                     <th>Aktif</th>
                                                     <th>Status</th>
+                                                    <th class="text-end">Aksi</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -123,6 +72,20 @@
                                                         <td>Rp {{ number_format($tryout->price ?? 0, 0, ',', '.') }}</td>
                                                         <td>{{ $tryout->is_active ? 'Ya' : 'Tidak' }}</td>
                                                         <td>{{ ucfirst($tryout->status) }}</td>
+                                                        <td class="text-end">
+                                                            <button type="button"
+                                                                class="btn btn-sm btn-outline-primary btn-edit-tryout"
+                                                                data-action="{{ route('admin.update-tryout', $tryout->id) }}"
+                                                                data-title="{{ $tryout->title }}"
+                                                                data-description="{{ $tryout->description }}"
+                                                                data-schedule="{{ $tryout->schedule_at ? date('Y-m-d\TH:i', strtotime($tryout->schedule_at)) : '' }}"
+                                                                data-duration="{{ $tryout->duration_minutes }}"
+                                                                data-price="{{ (int) ($tryout->price ?? 0) }}"
+                                                                data-active="{{ $tryout->is_active ? '1' : '0' }}"
+                                                                data-status="{{ $tryout->status }}">
+                                                                Edit
+                                                            </button>
+                                                        </td>
                                                     </tr>
                                                 @endforeach
                                             </tbody>
@@ -137,7 +100,90 @@
         </div>
     </div>
 
+    <!-- Modal Edit Paket / Tryout -->
+    <div class="modal fade" id="editTryoutModal" tabindex="-1" aria-labelledby="editTryoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="editTryoutForm" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="editTryoutModalLabel">Edit Paket / Tryout</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="edit_title" class="form-label fw-semibold">Nama Paket / Tryout</label>
+                            <input type="text" name="title" id="edit_title" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_price" class="form-label fw-semibold">Harga (Rp)</label>
+                            <input type="number" name="price" id="edit_price" class="form-control" min="0" required>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="edit_duration" class="form-label fw-semibold">Durasi (menit)</label>
+                                <input type="number" name="duration_minutes" id="edit_duration" class="form-control" min="1">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_schedule" class="form-label fw-semibold">Jadwal</label>
+                                <input type="datetime-local" name="schedule_at" id="edit_schedule" class="form-control">
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="edit_is_active" class="form-label fw-semibold">Aktif</label>
+                                <select name="is_active" id="edit_is_active" class="form-select" required>
+                                    <option value="1">Ya</option>
+                                    <option value="0">Tidak</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_status" class="form-label fw-semibold">Status</label>
+                                <select name="status" id="edit_status" class="form-select" required>
+                                    <option value="active">Active</option>
+                                    <option value="draft">Draft</option>
+                                    <option value="archived">Archived</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-0">
+                            <label for="edit_description" class="form-label fw-semibold">Deskripsi</label>
+                            <textarea name="description" id="edit_description" rows="2" class="form-control"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary fw-bold">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     @include('partials.scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modalEl = document.getElementById('editTryoutModal');
+            const formEl = document.getElementById('editTryoutForm');
+            if (!modalEl || !formEl || typeof bootstrap === 'undefined') return;
+
+            const modal = new bootstrap.Modal(modalEl);
+            document.querySelectorAll('.btn-edit-tryout').forEach((btn) => {
+                btn.addEventListener('click', function () {
+                    formEl.action = this.dataset.action || '';
+                    document.getElementById('edit_title').value = this.dataset.title || '';
+                    document.getElementById('edit_price').value = this.dataset.price || '0';
+                    document.getElementById('edit_duration').value = this.dataset.duration || '';
+                    document.getElementById('edit_schedule').value = this.dataset.schedule || '';
+                    document.getElementById('edit_is_active').value = this.dataset.active || '1';
+                    document.getElementById('edit_status').value = this.dataset.status || 'active';
+                    document.getElementById('edit_description').value = this.dataset.description || '';
+                    modal.show();
+                });
+            });
+        });
+    </script>
 </body>
 
 </html>

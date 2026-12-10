@@ -200,6 +200,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/create-tryout', [CreateTryoutController::class, 'createTryout'])->name('create-tryout');
         Route::post('/store-bank-soal', [BankSoalController::class, 'storeBankSoal'])->name('store-bank-soal');
         Route::post('/store-tryout', [CreateTryoutController::class, 'storeTryout'])->name('store-tryout');
+        Route::put('/update-tryout/{id}', [CreateTryoutController::class, 'updateTryout'])->name('update-tryout');
         
         Route::get('/free-tryout', [App\Http\Controllers\Admin\FreeTryoutController::class, 'index'])->name('free-tryout.index');
         Route::post('/free-tryout', [App\Http\Controllers\Admin\FreeTryoutController::class, 'store'])->name('free-tryout.store');
