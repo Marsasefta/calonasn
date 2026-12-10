@@ -167,6 +167,10 @@
                                 <i class="bi bi-book-half text-primary me-2 mt-1 fs-5"></i>
                                 <span class="text-primary"><strong>Full Modul Pembelajaran</strong> — Akses penuh semua bab TWK, TIU, TKP</span>
                             </li>
+                            <li class="d-flex align-items-start small p-2 bg-primary-soft rounded-3">
+                                <i class="bi bi-lightning-charge-fill text-warning me-2 mt-1 fs-5"></i>
+                                <span class="text-primary"><strong>Akses Penuh 60 Tips &amp; Trik Cepat CAT</strong> — TWK, TIU, TKP &amp; Strategi CAT</span>
+                            </li>
                             <li class="d-flex align-items-start small">
                                 <i class="bi bi-check-circle-fill text-primary me-2 mt-1"></i>
                                 <span>110 Soal CAT Standar Kisi-kisi CalonASN.id Terupdate</span>

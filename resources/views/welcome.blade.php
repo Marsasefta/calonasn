@@ -899,6 +899,10 @@
                                     <i class="fe fe-star text-primary fs-5 mt-0.5"></i>
                                     <span class="text-primary fw-bold">Akses Penuh Ratusan Modul Materi (Micro-Learning)</span>
                                 </li>
+                                <li class="d-flex align-items-start gap-2.5 p-2 rounded-3 border border-primary border-opacity-25" style="background: #f0f7ff;">
+                                    <i class="fe fe-zap text-warning fs-5 mt-0.5"></i>
+                                    <span class="text-primary fw-bold">Akses Penuh 60 Tips &amp; Trik Cepat CAT (TWK, TIU, TKP &amp; Strategi)</span>
+                                </li>
                                 <li class="d-flex align-items-start gap-2.5">
                                     <i class="fe fe-check-circle text-primary fs-5 mt-0.5"></i>
                                     <span><strong>110 Soal CAT Lengkap Standar BKN</strong> (TWK, TIU, TKP)</span>
