@@ -50,7 +50,7 @@
             margin: -3.5rem auto 2rem;
             border: 4px solid #f8fafc;
             position: relative;
-            z-index: 10;
+            z-index: 1;
         }
 
         .qr-wrapper img,
