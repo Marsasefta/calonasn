@@ -162,88 +162,17 @@
           @endif
 
           {{-- ══════════════════════════════════════════════ --}}
-          {{-- BARIS 1: 4 Stat Cards                          --}}
-          {{-- ══════════════════════════════════════════════ --}}
-          <div class="row g-3 mb-4">
-            {{-- Total User --}}
-            <div class="col-sm-6 col-xl-3">
-              <div class="card dash-card shadow-sm h-100">
-                <div class="card-body d-flex align-items-center p-3">
-                  <div class="dash-icon ic-blue me-3">
-                    <span class="fe fe-users" style="font-size:20px"></span>
-                  </div>
-                  <div style="min-width:0">
-                    <div class="text-uppercase text-muted text-truncate" style="font-size:.7rem">Total User</div>
-                    <h4 class="mb-0 fw-bold">{{ number_format($totalUsers) }}</h4>
-                    <div class="text-truncate {{ $userChange >= 0 ? 'trend-up' : 'trend-down' }}">
-                      <i class="fe fe-trending-{{ $userChange >= 0 ? 'up' : 'down' }}"></i>
-                      {{ $userChange >= 0 ? '+' : '' }}{{ $userChange }}% bln lalu
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {{-- Pendapatan --}}
-            <div class="col-sm-6 col-xl-3">
-              <div class="card dash-card shadow-sm h-100">
-                <div class="card-body d-flex align-items-center p-3">
-                  <div class="dash-icon ic-green me-3">
-                    <span class="fe fe-dollar-sign" style="font-size:20px"></span>
-                  </div>
-                  <div style="min-width:0">
-                    <div class="text-uppercase text-muted text-truncate" style="font-size:.7rem">Pendapatan Bulan Ini</div>
-                    <h4 class="mb-0 fw-bold text-truncate">Rp {{ number_format($revenueThisMonth, 0, ',', '.') }}</h4>
-                    <div class="text-truncate {{ $revenueChange >= 0 ? 'trend-up' : 'trend-down' }}">
-                      <i class="fe fe-trending-{{ $revenueChange >= 0 ? 'up' : 'down' }}"></i>
-                      {{ $revenueChange >= 0 ? '+' : '' }}{{ $revenueChange }}% bln lalu
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {{-- Total Soal --}}
-            <div class="col-sm-6 col-xl-3">
-              <div class="card dash-card shadow-sm h-100">
-                <div class="card-body d-flex align-items-center p-3">
-                  <div class="dash-icon ic-yellow me-3">
-                    <span class="fe fe-file-text" style="font-size:20px"></span>
-                  </div>
-                  <div style="min-width:0">
-                    <div class="text-uppercase text-muted text-truncate" style="font-size:.7rem">Total Soal</div>
-                    <h4 class="mb-0 fw-bold">{{ number_format($totalQuestions) }}</h4>
-                    <div class="text-muted text-truncate" style="font-size:.7rem">Semua bank soal</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {{-- Pendaftar Tryout --}}
-            <div class="col-sm-6 col-xl-3">
-              <div class="card dash-card shadow-sm h-100">
-                <div class="card-body d-flex align-items-center p-3">
-                  <div class="dash-icon ic-teal me-3">
-                    <span class="fe fe-user-plus" style="font-size:20px"></span>
-                  </div>
-                  <div style="min-width:0">
-                    <div class="text-uppercase text-muted text-truncate" style="font-size:.7rem">Pendaftar Bulan Ini</div>
-                    <h4 class="mb-0 fw-bold">{{ number_format($registrationsThisMonth) }}</h4>
-                    <div class="text-muted text-truncate" style="font-size:.7rem">Sudah bayar: <strong>{{ $paidRegistrationsThisMonth }}</strong></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           {{-- ══════════════════════════════════════════════ --}}
           {{-- BARIS 2: Ringkasan, Grafik & Rekap Pendapatan  --}}
           {{-- ══════════════════════════════════════════════ --}}
           <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-              <h6 class="fw-bold text-muted mb-0" style="font-size:13px;letter-spacing:.5px;text-transform:uppercase">
-                <i class="fe fe-dollar-sign me-1"></i> Ringkasan Pendapatan (Transaksi Lunas)
-              </h6>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{{ route('admin.conversion.index') }}" class="btn btn-sm btn-outline-secondary bg-white fw-semibold">
+                <i class="fe fe-filter me-1"></i> Konversi Funnel
+              </a>
+              <a href="{{ url('/admin/transactions') }}" class="btn btn-sm btn-outline-secondary bg-white fw-semibold">
+                <i class="fe fe-credit-card me-1"></i> Transaksi
+              </a>
             </div>
             <div class="btn-group btn-group-sm shadow-sm" role="group" aria-label="Pilih Periode Pendapatan">
               <button type="button" class="btn btn-primary fw-semibold px-3" id="btnRevDaily">Per Hari (30 Hari)</button>
@@ -278,18 +207,14 @@
               <div class="card dash-card shadow-sm h-100 border-start border-4 border-primary">
                 <div class="card-body p-3 d-flex justify-content-between align-items-center">
                   <div style="min-width:0">
-                    <div class="text-uppercase text-muted" style="font-size:.7rem;font-weight:700">Pendapatan Bulan Ini</div>
-                    <h4 class="mb-1 fw-bold text-dark">Rp {{ number_format($revenueThisMonth, 0, ',', '.') }}</h4>
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                      <span class="badge badge-status badge-info-soft">{{ $paidRegistrationsThisMonth }} transaksi lunas</span>
-                      <span class="{{ $revenueChange >= 0 ? 'trend-up' : 'trend-down' }}">
-                        <i class="fe fe-trending-{{ $revenueChange >= 0 ? 'up' : 'down' }}"></i>
-                        {{ $revenueChange >= 0 ? '+' : '' }}{{ $revenueChange }}% vs bln lalu
-                      </span>
-                    </div>
+                    <div class="text-uppercase text-muted" style="font-size:.7rem;font-weight:700">Pendapatan Bersih</div>
+                    <h4 class="mb-1 fw-bold {{ $netRevenueAllTime >= 0 ? 'text-dark' : 'text-danger' }}">Rp {{ number_format($netRevenueAllTime, 0, ',', '.') }}</h4>
+                    <a href="{{ url('/admin/expenses') }}" class="text-decoration-none small fw-semibold text-primary">
+                      Detail Pengeluaran <i class="fe fe-arrow-right"></i>
+                    </a>
                   </div>
                   <div class="dash-icon-sm ic-blue ms-2">
-                    <span class="fe fe-calendar" style="font-size:16px"></span>
+                    <span class="fe fe-dollar-sign" style="font-size:16px"></span>
                   </div>
                 </div>
               </div>
@@ -299,15 +224,18 @@
               <div class="card dash-card shadow-sm h-100 border-start border-4 border-info">
                 <div class="card-body p-3 d-flex justify-content-between align-items-center">
                   <div style="min-width:0">
-                    <div class="text-uppercase text-muted" style="font-size:.7rem;font-weight:700">Total Semua Waktu</div>
-                    <h4 class="mb-1 fw-bold text-dark">Rp {{ number_format($totalRevenueAllTime, 0, ',', '.') }}</h4>
+                    <div class="text-uppercase text-muted" style="font-size:.7rem;font-weight:700">Total User</div>
+                    <h4 class="mb-1 fw-bold text-dark">{{ number_format($totalUsers) }}</h4>
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                      <span class="badge badge-status badge-info-soft">{{ number_format($totalPaidTransactions) }} transaksi lunas</span>
-                      <small class="text-muted">Kemarin: Rp {{ number_format($revenueYesterday, 0, ',', '.') }}</small>
+                      <span class="badge badge-status badge-info-soft">+{{ number_format($newUsersThisMonth) }} bulan ini</span>
+                      <span class="{{ $userChange >= 0 ? 'trend-up' : 'trend-down' }}">
+                        <i class="fe fe-trending-{{ $userChange >= 0 ? 'up' : 'down' }}"></i>
+                        {{ $userChange >= 0 ? '+' : '' }}{{ $userChange }}% bln lalu
+                      </span>
                     </div>
                   </div>
                   <div class="dash-icon-sm ic-teal ms-2">
-                    <span class="fe fe-bar-chart-2" style="font-size:16px"></span>
+                    <span class="fe fe-users" style="font-size:16px"></span>
                   </div>
                 </div>
               </div>

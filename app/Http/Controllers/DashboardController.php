@@ -78,6 +78,10 @@ class DashboardController extends Controller
             $totalRevenueAllTime = (int) ($allTimeStats->total ?? 0);
             $totalPaidTransactions = (int) ($allTimeStats->tx_count ?? 0);
 
+            // ── Pendapatan Bersih (Semua Waktu: Transaksi Lunas - Pengeluaran) ──
+            $totalExpensesAllTime = (int) \App\Models\Expense::sum('amount');
+            $netRevenueAllTime = $totalRevenueAllTime - $totalExpensesAllTime;
+
             // ── Perbandingan Bulan Lalu (untuk indikator ↑↓) ──
             $revenueLastMonth = (int) Transaction::whereYear('created_at', $lastMonth->year)
                 ->whereMonth('created_at', $lastMonth->month)
@@ -202,6 +206,8 @@ class DashboardController extends Controller
                 'registrationsThisMonth',
                 'paidRegistrationsThisMonth',
                 'revenueThisMonth',
+                'totalExpensesAllTime',
+                'netRevenueAllTime',
                 'revenueChange',
                 'revenueToday',
                 'paidToday',
